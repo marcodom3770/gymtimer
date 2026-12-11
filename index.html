@@ -23,7 +23,7 @@
   <script>
     window.RV_LOADED = false;
     window.APP_NOME = 'Marcodom GYM';
-    window.APP_VERSAO = '3.0.0';
+    window.APP_VERSAO = '4.0.0';
   </script>
 
   <!-- ══════════════════════════════════════════════════════════════════
@@ -1536,6 +1536,7 @@
     .chat-msg strong { color: var(--yellow); }
     .chat-msg.ia strong { color: var(--text); }
   </style>
+  <link rel="stylesheet" href="v4.css">
 </head>
 <body>
 
@@ -1781,6 +1782,7 @@
       <button class="btn-sec" onclick="abrirPersonalIA()" style="margin-top:4px; font-size:14px; border-color:var(--pink); color:var(--pink); box-shadow:0 0 14px rgba(var(--pink-rgb),0.25);">🤖 PERSONAL TRAINER IA</button>
       <button class="btn-sec green" onclick="abrirSemana()" style="margin-top:4px; font-size:14px;">📅 ROTINA SEMANAL</button>
       <button class="btn-sec yellow" onclick="abrirDieta()" style="margin-top:4px; font-size:14px;">🥗 DIETA & HIDRATAÇÃO</button>
+      <button class="btn-sec green" onclick="Nutri.abrir('marmitas')" style="margin-top:4px; font-size:14px;">🍱 NUTRI IA · MARMITAS & MACROS</button>
       <button class="btn-sec" onclick="abrirAgenda()" style="margin-top:4px; font-size:14px; border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 14px rgba(var(--cyan-rgb),0.2);">📆 AGENDA & ESTATÍSTICAS</button>
       <button class="btn-sec" onclick="muzAbrirPlayer()" style="margin-top:4px; font-size:14px; border-color:var(--orange); color:var(--orange); box-shadow:0 0 14px rgba(var(--orange-rgb),0.2);">🎵 PLAYER DE MÚSICAS</button>
 
@@ -1870,7 +1872,7 @@
         <button data-sec="sec-saude" onclick="scrollToCfg('sec-saude')">💧 SAÚDE</button>
         <button data-sec="sec-sistema" onclick="scrollToCfg('sec-sistema')">⚙️ SISTEMA</button>
         <button data-sec="sec-dados" onclick="scrollToCfg('sec-dados')">💾 DADOS</button>
-        <button data-sec="sec-ia" onclick="scrollToCfg('sec-ia')" class="nav-pink">🤖 IA</button>
+        <button data-sec="sec-ia" onclick="scrollToCfg('sec-ia')" class="nav-pink">🤖 IA & ASSISTENTE</button>
       </nav>
 
       <div class="glitch" data-text="AJUSTES" style="font-size:clamp(18px,5.2vw,26px);color:var(--cyan);margin-bottom:4px">AJUSTES</div>
@@ -2215,20 +2217,17 @@
 
       <!-- ═══════════════ IA ═══════════════ -->
       <div class="cfg-section" id="sec-ia">
-        <div class="cfg-section-title" style="color:var(--pink); border-color:var(--pink)">🤖 INTELIGÊNCIA ARTIFICIAL — COACH MARCODOM</div>
-        <div style="color:var(--dim);font-size:clamp(9px,2.5vw,11px);font-weight:bold;letter-spacing:.5px;line-height:1.6;margin-bottom:10px;">
-          IA integrada — <span style="color:var(--green)">sem necessidade de API key</span>.<br>
-          <span style="color:rgba(var(--cyan-rgb),.7)">// Powered by Pollinations AI · gratuito · com plano local de reserva offline</span>
-        </div>
-        <div id="cfg-ia-status-box" class="ia-status-box">
-          <div id="cfg-ia-dot" class="ia-dot"></div>
-          <div>
-            <div id="cfg-ia-titulo" style="color:var(--green);font-size:clamp(10px,2.8vw,12px);font-weight:bold;letter-spacing:.5px;">✔ IA ATIVA — PRONTA PARA USAR</div>
-            <div id="cfg-ia-sub" style="color:var(--dim);font-size:clamp(9px,2.4vw,10px);margin-top:2px;">Não é necessário nenhuma configuração</div>
-          </div>
-        </div>
+        <div class="cfg-section-title" style="color:var(--pink); border-color:var(--pink)">🤖 ASSISTENTE & INTELIGÊNCIA ARTIFICIAL</div>
+        <div id="assist-cfg"><!-- gerado por assistente.js --></div>
+
+        <div class="cfg-label" style="margin-top:18px">PROVEDORES DE IA (TODOS GRÁTIS, SEM CHAVE)</div>
+        <div id="ia-hub-status"><div class="cfg-hint-line">// Verificando...</div></div>
+        <div class="cfg-label">AGENTES ESPECIALIZADOS</div>
+        <div id="ia-hub-agentes"></div>
+        <div class="cfg-hint-line">// O app divide o trabalho: o <b>Assistente</b> conversa e navega, o <b>Coach</b> cria treinos e explica a execução, a <b>Nutri</b> monta marmitas e calcula macros, e a <b>Visão</b> lê fotos de equipamentos e pratos. O motor local resolve tudo o que dá sem internet; as IAs online entram para conversas e fotos.</div>
         <button class="btn-preset-sm" style="width:100%;padding:9px;border-color:var(--pink);color:var(--pink)" onclick="testarConexaoIA()">📡 TESTAR CONEXÃO COM A IA</button>
         <div class="ia-key-status" id="cfg-ia-status"></div>
+        <div style="display:none"><span id="cfg-ia-titulo"></span><span id="cfg-ia-sub"></span></div>
       </div>
 
       <div class="cfg-sobre">
@@ -2373,6 +2372,7 @@
       </button>
       <button class="btn-round sz-lg c-pink" onclick="resetTimer(false)" style="font-size:clamp(24px,7.5vw,36px)" aria-label="Reiniciar">↺</button>
     </div>
+    <button class="btn-mini" style="width:100%;margin-top:12px;border-color:var(--green);color:var(--green)" onclick="abrirDemoAtual()">🎬 COMO FAZER ESTE EXERCÍCIO</button>
     <div class="timer-ajuste-row">
       <button class="btn-mini" onclick="ajustarDescanso(-15)" aria-label="Diminuir 15 segundos">−15s</button>
       <button class="btn-mini destaque" onclick="pularDescanso()" aria-label="Pular descanso">⏭ PULAR DESCANSO</button>
@@ -2395,7 +2395,11 @@
       <div class="corner-bl" style="border-color:var(--yellow)"></div>
 
       <div class="glitch" data-text="PERFIL CORPORAL" style="font-size:clamp(16px,5vw,22px);color:var(--yellow);margin-bottom:6px">PERFIL CORPORAL</div>
-      <div style="color:var(--dim);font-size:clamp(9px,2.4vw,11px);font-weight:bold;text-align:center;margin-bottom:16px;letter-spacing:.5px">// PREENCHA SEUS DADOS PARA CÁLCULOS PRECISOS</div>
+      <div style="color:var(--dim);font-size:clamp(9px,2.4vw,11px);font-weight:bold;text-align:center;margin-bottom:10px;letter-spacing:.5px">// PREENCHA SEUS DADOS PARA CÁLCULOS PRECISOS</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button class="btn-sec green" style="flex:1;font-size:11px;padding:10px 4px;margin:0" onclick="Nutri.abrir('marmitas')">🍱 MARMITAS</button>
+        <button class="btn-sec" style="flex:1;font-size:11px;padding:10px 4px;margin:0;border-color:var(--pink);color:var(--pink)" onclick="Nutri.abrir('prato')">📸 MACROS DA FOTO</button>
+      </div>
 
       <!-- PESO -->
       <div class="dieta-input-group">
@@ -2741,6 +2745,15 @@
         <option value="cardio_muscu">🏃 Cardio + Musculação</option>
       </select>
 
+      <!-- FOTOS DOS EQUIPAMENTOS / LOCAL (v4) -->
+      <span class="pt-label">📷 FOTOS DOS EQUIPAMENTOS E DO LOCAL <span style="color:var(--dim);font-weight:normal;">(opcional · até 6)</span></span>
+      <div class="pt-fotos" id="pt-fotos">
+        <button class="pt-foto-add" onclick="document.getElementById('pt-fotos-input').click()" aria-label="Adicionar foto">＋📷</button>
+      </div>
+      <input type="file" id="pt-fotos-input" accept="image/*" multiple style="display:none" onchange="ptAdicionarFotos(this.files); this.value=''">
+      <div id="pt-visao-res"></div>
+      <button class="btn-sec" id="pt-btn-visao" style="display:none;font-size:12px;padding:11px;margin:2px 0 12px;border-color:var(--green);color:var(--green)" onclick="ptAnalisarFotos()">👁️ IDENTIFICAR EQUIPAMENTOS NAS FOTOS</button>
+
       <!-- LOCAL DO TREINO -->
       <span class="pt-label">🏢 LOCAL DO TREINO</span>
       <div style="display:flex;gap:8px;margin-bottom:12px;" id="pt-local-row">
@@ -2761,6 +2774,14 @@
           <button class="pt-nivel-btn" data-eq="Kettlebell" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🏋 Kettlebell</button>
           <button class="pt-nivel-btn" data-eq="Barra fixa" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🔩 Barra fixa</button>
           <button class="pt-nivel-btn ativo" data-eq="Peso do corpo" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🧍 Peso corporal</button>
+          <button class="pt-nivel-btn" data-eq="Paralelas" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🤸 Paralelas</button>
+          <button class="pt-nivel-btn" data-eq="Corda de pular" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">➰ Corda</button>
+          <button class="pt-nivel-btn" data-eq="Step" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🪜 Step/degrau</button>
+          <button class="pt-nivel-btn" data-eq="Bola suíça" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">⚪ Bola suíça</button>
+          <button class="pt-nivel-btn" data-eq="Fita de suspensão" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🎗 Suspensão/TRX</button>
+          <button class="pt-nivel-btn" data-eq="Caneleira" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🦵 Caneleira</button>
+          <button class="pt-nivel-btn" data-eq="Colchonete" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🟩 Colchonete</button>
+          <button class="pt-nivel-btn" data-eq="Esteira/Bicicleta" onclick="ptToggleEquip(this)" style="font-size:clamp(9px,2.5vw,11px);flex:none;padding:8px 10px;">🚴 Esteira/Bike</button>
         </div>
       </div>
 
@@ -2863,7 +2884,10 @@
 
       <!-- Instrução de execução (voz) -->
       <div class="pt-voz-instrucao" id="pt-voz-instrucao">Aguardando instrução...</div>
-      <button class="pt-falar-btn" onclick="ptFalarInstrucao()">🔊 OUVIR INSTRUÇÃO</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="pt-falar-btn" onclick="ptFalarInstrucao()">🔊 OUVIR INSTRUÇÃO</button>
+        <button class="pt-falar-btn" style="border-color:var(--green);color:var(--green)" onclick="abrirDemoAtual()">🎬 VER VÍDEO DA EXECUÇÃO</button>
+      </div>
 
       <!-- CRONÔMETRO DE SÉRIE -->
       <div style="text-align:center;margin:8px 0 4px;">
@@ -3805,7 +3829,7 @@ function irPara(id) {
   document.getElementById(id).classList.add('active');
 }
 function irParaSelecao() { desbloquearAudio(); irPara('screen-mode'); }
-function irParaConfig()  { desbloquearAudio(); temaRenderUI(); sincronizarConfigUI(); irPara('screen-config'); }
+function irParaConfig()  { desbloquearAudio(); temaRenderUI(); sincronizarConfigUI(); if (window.Assistente) Assistente.renderConfig(); if (window.IA) IA.atualizarStatusUI(); irPara('screen-config'); }
 function irParaVozConfig() { desbloquearAudio(); carregarVozesNativas(); detectarVozModo(); irPara('screen-voice-config'); }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -3925,6 +3949,7 @@ function renderizarTreinosDoDia() {
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end; max-width:52%;">
         <button class="btn-enviar-treino" onclick="iniciarTreinoDaqui(${idx})" title="Iniciar treino a partir deste exercício" style="font-size:10px;padding:4px 6px;">▶ DAQUI</button>
+        <button class="btn-demo" onclick="Demo.abrir(planejamentoSemanal[diaSelecionado][${idx}].nome)" title="Como fazer" aria-label="Ver como fazer">🎬</button>
         <button class="btn-enviar-treino" onclick="abrirModalTransferir(${idx})" title="Enviar para outro dia" aria-label="Enviar para outro dia">➡</button>
         <button class="btn-edit-treino" onclick="abrirModalEditTreino(${idx})" title="Editar" aria-label="Editar">✏</button>
         <button class="btn-del-treino"  onclick="removerTreino(${idx})" title="Excluir" aria-label="Excluir">✕</button>
@@ -4142,6 +4167,15 @@ function iniciarTreinoDaqui(idx) {
   );
   prepararTreinoAtual();
   irPara('screen-timer');
+}
+
+// 🎬 Abre o vídeo de execução do exercício em andamento (rotina, plano IA ou treino livre)
+function abrirDemoAtual() {
+  clickBeep();
+  const tela = (document.querySelector('.screen.active') || {}).id;
+  if (tela === 'screen-pt-treino' && ptDiaExecAtual) { const e = ptDiaExecAtual.exercicios[ptExercicioIdx]; return Demo.abrir(e.nome, { instrucao: e.instrucao }); }
+  if (modoPlanejadoAtivo && listaTreinosDia[idxTreinoAtual]) return Demo.abrir(listaTreinosDia[idxTreinoAtual].nome);
+  Demo.abrir({ musculacao: 'Agachamento', cardio: 'Corrida', hiit: 'Polichinelo' }[modoTreino] || 'Exercício');
 }
 
 // Atalho da tela inicial: abre e inicia o treino do dia de hoje
@@ -5123,6 +5157,52 @@ function ptRestaurarFormulario() {
   }
 }
 
+// ── v4: FOTOS DOS EQUIPAMENTOS → visão computacional ──────────────────
+let ptFotos = [], ptVisao = null;
+function ptAdicionarFotos(files) {
+  Array.from(files || []).forEach(f => { if (ptFotos.length < 6 && /^image\//.test(f.type)) ptFotos.push({ f, url: URL.createObjectURL(f) }); });
+  ptRenderFotos();
+  if (ptFotos.length) ptAnalisarFotos();
+}
+function ptRemoverFoto(i) { URL.revokeObjectURL(ptFotos[i].url); ptFotos.splice(i, 1); ptRenderFotos(); if (!ptFotos.length) { ptVisao = null; document.getElementById('pt-visao-res').innerHTML = ''; } }
+function ptRenderFotos() {
+  const box = document.getElementById('pt-fotos');
+  box.innerHTML = ptFotos.map((x, i) => `<div class="pt-foto"><img src="${x.url}" alt="Foto ${i + 1}"><button onclick="ptRemoverFoto(${i})" aria-label="Remover foto">✕</button></div>`).join('') +
+    (ptFotos.length < 6 ? `<button class="pt-foto-add" onclick="document.getElementById('pt-fotos-input').click()" aria-label="Adicionar foto">＋📷</button>` : '');
+  document.getElementById('pt-btn-visao').style.display = ptFotos.length ? 'block' : 'none';
+}
+const PT_EQUIP_MAPA = [
+  [/halter|dumbbell/, 'Halteres'], [/barra fixa|pull.?up|chin/, 'Barra fixa'], [/barra|barbell|olimpic/, 'Barra'], [/anilha|plate|disco/, 'Anilhas'],
+  [/elastic|band|faixa|mini ?band/, 'Elástico'], [/banco|bench/, 'Banco'], [/kettle/, 'Kettlebell'], [/paralela|dip/, 'Paralelas'],
+  [/corda|rope/, 'Corda de pular'], [/step|degrau|escada|caixa/, 'Step'], [/bola|swiss|ball/, 'Bola suíça'], [/trx|suspens/, 'Fita de suspensão'],
+  [/caneleira|tornozeleira|ankle/, 'Caneleira'], [/colchonete|tapete|mat/, 'Colchonete'], [/esteira|bicicleta|bike|eliptic|treadmill/, 'Esteira/Bicicleta']
+];
+async function ptAnalisarFotos() {
+  const box = document.getElementById('pt-visao-res');
+  if (!ptFotos.length) return;
+  box.innerHTML = '<div class="pt-visao-res">👁️ Analisando ' + ptFotos.length + ' foto(s)...</div>';
+  try {
+    const r = await IA.visao(`Você é personal trainer. Analise as fotos do local de treino do aluno. Liste todos os equipamentos de exercício visíveis (com pesos/tamanhos quando der para estimar), o tipo de local e o espaço disponível. Responda:
+{"local":"Academia|Casa|Ar livre|Condomínio","descricaoLocal":"frase curta","espaco":"pequeno|medio|grande","equipamentos":["halteres de 10 kg","banco reto"],"maquinas":["leg press"],"observacoes":"riscos ou limitações (ex: teto baixo, piso liso)"}`, ptFotos.map(x => x.f), { json: true });
+    ptVisao = r.dados || {};
+    const lista = [].concat(ptVisao.equipamentos || [], ptVisao.maquinas || []).map(String);
+    // marca os botões de equipamento correspondentes
+    const achados = new Set();
+    lista.forEach(e => { const n = e.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); PT_EQUIP_MAPA.forEach(([re, eq]) => { if (re.test(n)) achados.add(eq); }); });
+    const loc = /academia|gym/i.test(ptVisao.local || '') ? 'Academia' : /livre|parque|praca|rua|ar livre/i.test(ptVisao.local || '') ? 'Ar livre' : 'Casa';
+    const bl = document.querySelector(`#pt-local-row .pt-nivel-btn[data-local="${loc}"]`); if (bl) ptSelecionarLocal(bl);
+    if (loc !== 'Academia' && achados.size) {
+      ptEquipSelecionados = Array.from(achados).concat(['Peso do corpo']);
+      document.querySelectorAll('#pt-equip-grid .pt-nivel-btn').forEach(b => b.classList.toggle('ativo', ptEquipSelecionados.includes(b.dataset.eq)));
+    }
+    box.innerHTML = `<div class="pt-visao-res"><b>✔ ${esc(ptVisao.descricaoLocal || ('Local: ' + loc))}</b><br>🔧 ${lista.length ? lista.map(esc).join(' · ') : 'Nenhum equipamento identificado — treino com peso corporal'}${ptVisao.observacoes ? '<br>⚠ ' + esc(ptVisao.observacoes) : ''}<br><small style="color:var(--dim)">Analisado por ${IA.NOMES_PROV[r.provedor]} · confira os equipamentos marcados abaixo</small></div>`;
+    falar('Identifiquei ' + (lista.length || 'nenhum') + ' equipamento' + (lista.length === 1 ? '' : 's') + '. Vou montar o treino com base no que você tem.', 'Equipamentos identificados!');
+  } catch (e) {
+    if (e.semVisao) box.innerHTML = `<div class="pt-visao-res">📷 Para enxergar as fotos, conecte a <b>IA Turbo</b> (conta Puter grátis, sem chave de API).<br><button class="chip ativo" style="margin-top:6px" onclick="iaConectarTurbo().then(ok => { if (ok) ptAnalisarFotos(); })">⚡ CONECTAR E ANALISAR</button><br><small style="color:var(--dim)">Ou marque os equipamentos manualmente abaixo — o treino continua personalizado.</small></div>`;
+    else box.innerHTML = `<div class="pt-visao-res">⚠ Não consegui analisar as fotos (${esc(e.message)}). Marque os equipamentos manualmente.</div>`;
+  }
+}
+
 // Converte "90s", "2min", "1m30", "1:30" em segundos
 function ptParseDescanso(txt) {
   const t = String(txt || '').toLowerCase().replace(',', '.');
@@ -5186,58 +5266,12 @@ function ptSelecionarNivel(btn) {
 // ── POLLINATIONS AI — FUNÇÕES DE ACESSO (SEM API KEY) ───────────────────
 // Usa Pollinations.ai: gratuito, sem autenticação, modelo GPT-4o
 async function chamadaIA(prompt, forcarJSON = false) {
-  // Timeout de 90 segundos
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 90000);
-
-  const systemPrompt = forcarJSON
-    ? 'Você é um personal trainer expert. Responda APENAS com JSON válido, sem markdown, sem texto extra, sem explicações. Apenas o objeto JSON puro.'
-    : 'Você é um personal trainer expert e nutricionista esportivo chamado COACH MARCODOM. Responda de forma direta, prática e motivadora em português brasileiro. Seja conciso e útil.';
-
-  try {
-    // Pollinations Text API — gratuita, sem API key, usa GPT-4o
-    const resp = await fetch('https://text.pollinations.ai/openai', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'openai',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user',   content: prompt }
-        ],
-        temperature: forcarJSON ? 0.1 : 0.7,
-        max_tokens: forcarJSON ? 4000 : 2048,
-        private: true
-      })
-    });
-    clearTimeout(timeoutId);
-    if (!resp.ok) {
-      // Tenta fallback no modelo alternativo
-      throw new Error('HTTP ' + resp.status);
-    }
-    const data = await resp.json();
-    const texto = data.choices?.[0]?.message?.content || '';
-    if (!texto) throw new Error('Resposta vazia da IA');
-    return texto;
-  } catch(e) {
-    clearTimeout(timeoutId);
-    if (e.name === 'AbortError') throw new Error('Tempo esgotado. Verifique sua conexão e tente novamente.');
-    // Tenta endpoint alternativo do Pollinations
-    try {
-      const controller2 = new AbortController();
-      const timeout2 = setTimeout(() => controller2.abort(), 60000);
-      const resp2 = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai&system=${encodeURIComponent(systemPrompt)}&private=true`, {
-        signal: controller2.signal
-      });
-      clearTimeout(timeout2);
-      const texto2 = await resp2.text();
-      if (!texto2) throw new Error('Resposta vazia');
-      return texto2;
-    } catch(e2) {
-      throw new Error('Serviço IA temporariamente indisponível. Usando plano local como alternativa.');
-    }
+  // v4: usa o hub de IAs (IA Turbo/Puter → Gemini Nano → Pollinations), cada um grátis e sem chave
+  if (window.IA) {
+    try { const r = await IA.texto(prompt, { agente: 'treinador', json: forcarJSON }); return r.texto; }
+    catch (e) { throw new Error(e.semIA ? 'IA online indisponível — usando plano local como alternativa.' : e.message); }
   }
+  throw new Error('Módulo de IA não carregado');
 }
 
 // Alias para compatibilidade com código existente
@@ -5400,9 +5434,13 @@ async function gerarTreinoIA() {
   const nDias = ptDiasSelecionados.length;
   const obsTexto = obs ? `\nRestrições importantes a respeitar: ${obs}.` : '';
   const exPorDia = nDias <= 3 ? 6 : 5;
-  const localTexto = local !== 'Academia'
+  let localTexto = local !== 'Academia'
     ? `\nLocal de treino: ${local}. Equipamentos disponíveis: ${equips.length > 0 ? equips.join(', ') : 'apenas peso corporal'}. Crie exercícios SOMENTE com esses equipamentos.`
     : '\nLocal de treino: Academia completa (todos os equipamentos disponíveis).';
+  if (ptVisao) {
+    const eqFoto = [].concat(ptVisao.equipamentos || [], ptVisao.maquinas || []).join(', ');
+    localTexto += `\nANÁLISE DAS FOTOS DO LOCAL: ${ptVisao.descricaoLocal || ''}. Espaço: ${ptVisao.espaco || 'não informado'}. Equipamentos vistos nas fotos: ${eqFoto || 'nenhum'}.${ptVisao.observacoes ? ' Cuidados: ' + ptVisao.observacoes + '.' : ''} Use SOMENTE o que aparece nas fotos (e peso corporal), respeitando os pesos disponíveis.`;
+  }
 
   let modeloInstrucao = '';
   if (modelo === 'fullbody' || modelo === 'auto' && nDias <= 3) {
@@ -5712,6 +5750,7 @@ function renderizarPlano() {
         <div class="pt-ex-nome">${exIdx + 1}. ${esc(ex.nome)}</div>
         <div class="pt-ex-detalhe">${esc(ex.series)} séries × ${esc(ex.reps)} reps &nbsp;|&nbsp; Descanso: ${esc(ex.descanso)}</div>
         <div class="pt-ex-desc">${esc(ex.instrucao)}</div>
+        <button class="btn-demo" style="margin-top:5px" onclick="Demo.abrir(ptPlanoAtual.dias[${diaIdx}].exercicios[${exIdx}].nome, { instrucao: ptPlanoAtual.dias[${diaIdx}].exercicios[${exIdx}].instrucao })">🎬 COMO FAZER</button>
       </div>
     `).join('');
     bloco.innerHTML = `
@@ -8151,6 +8190,12 @@ atualizarPainelHoje();
 </div>
 
 <!-- PWA: Registro do Service Worker -->
+<!-- v4: hub de IAs, vídeos de execução, Nutri IA e assistente -->
+<script src="ia.js"></script>
+<script src="demos.js"></script>
+<script src="nutri.js"></script>
+<script src="assistente.js"></script>
+
 <script>
   // PWA: registra o Service Worker e avisa quando houver nova versão
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {

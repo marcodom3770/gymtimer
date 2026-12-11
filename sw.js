@@ -5,7 +5,7 @@
    - Requisições externas (IA, rádios, APIs) e não-GET: NUNCA passam pelo cache
      (a versão antiga tentava cachear POST da IA e streams de rádio, quebrando ambos)
 ══════════════════════════════════════════════════════════════════ */
-const VERSAO = '3.0.0';
+const VERSAO = '4.0.0';
 const CACHE_NAME = 'marcodom-gym-v' + VERSAO;
 
 const ARQUIVOS = [
@@ -16,7 +16,12 @@ const ARQUIVOS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './v4.css',
+  './ia.js',
+  './demos.js',
+  './nutri.js',
+  './assistente.js'
 ];
 
 self.addEventListener('install', (evt) => {
