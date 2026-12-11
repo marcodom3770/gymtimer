@@ -1,26 +1,28 @@
 {
-  "name": "MARCODOM_GYM // CYBER PRO",
-  "short_name": "GYM CYBER",
-  "description": "App de academia cyberpunk com timer, treinos personalizados, dieta e agenda.",
+  "id": "./",
+  "name": "Marcodom GYM",
+  "short_name": "Marcodom GYM",
+  "description": "App de treino completo: cronômetro de descanso inteligente, rotina semanal, Personal IA, dieta, hidratação, agenda com estatísticas, player de músicas e temas personalizáveis.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#050510",
-  "theme_color": "#00f0ff",
+  "theme_color": "#050510",
   "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["health", "fitness", "sports", "lifestyle"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Treino de hoje", "short_name": "Hoje", "description": "Inicia a rotina programada para hoje", "url": "./index.html?acao=hoje", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Treino livre", "short_name": "Livre", "description": "Cronômetro de descanso rápido", "url": "./index.html?acao=livre", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Rotina semanal", "short_name": "Rotina", "url": "./index.html?acao=rotina", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dieta e hidratação", "short_name": "Dieta", "url": "./index.html?acao=dieta", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

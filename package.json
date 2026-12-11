@@ -1,0 +1,16 @@
+{
+  "name": "marcodom-gym",
+  "version": "3.0.0",
+  "description": "Marcodom GYM — app de treino (PWA) com cronômetro de descanso, rotina semanal, Personal IA, dieta, agenda e temas.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "LOG_REQUISICOES=1 node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Marcos Roberto",
+  "license": "UNLICENSED"
+}

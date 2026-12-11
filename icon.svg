@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#16123a"/>
+      <stop offset=".55" stop-color="#0a0a1f"/>
+      <stop offset="1" stop-color="#04040c"/>
+    </radialGradient>
+    <linearGradient id="borda" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00f0ff"/><stop offset=".5" stop-color="#7a5cff"/><stop offset="1" stop-color="#ff2bd6"/>
+    </linearGradient>
+    <linearGradient id="pulso" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00f0ff"/><stop offset=".5" stop-color="#8a5bff"/><stop offset="1" stop-color="#ff2bd6"/>
+    </linearGradient>
+    <linearGradient id="anilha" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff36b"/><stop offset="1" stop-color="#ffb800"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#7a5cff" stop-opacity=".28"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grade" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#00f0ff" stroke-opacity=".07" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <g clip-path="url(#clip)">
+    <rect width="512" height="512" fill="url(#grade)" rx="116"/>
+  </g>
+  <rect x="10" y="10" width="492" height="492" rx="108" fill="none" stroke="url(#borda)" stroke-width="6" opacity=".9"/>
+  <g transform="translate(0 0)">
+    <!-- halo -->
+    <ellipse cx="256" cy="245" rx="210" ry="140" fill="url(#halo)"/>
+    <!-- haltere: anilhas -->
+    <g filter="url(#glow)">
+      <rect x="58"  y="190" width="38" height="150" rx="12" fill="url(#anilha)"/>
+      <rect x="102" y="215" width="28" height="100" rx="10" fill="url(#anilha)"/>
+      <rect x="130" y="253" width="34" height="24" rx="6" fill="#ffd23f"/>
+      <rect x="416" y="190" width="38" height="150" rx="12" fill="url(#anilha)"/>
+      <rect x="382" y="215" width="28" height="100" rx="10" fill="url(#anilha)"/>
+      <rect x="348" y="253" width="34" height="24" rx="6" fill="#ffd23f"/>
+      <!-- barra em forma de M (pulso) -->
+      <path d="M160 265 L206 142 L256 238 L306 142 L352 265" fill="none" stroke="url(#pulso)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path d="M160 265 L206 142 L256 238 L306 142 L352 265" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- texto -->
+    <text x="256" y="418" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="92" letter-spacing="14" fill="#ffffff">GYM</text>
+    <rect x="150" y="440" width="212" height="6" rx="3" fill="url(#pulso)"/>
+  </g>
+  <defs><clipPath id="clip"><rect width="512" height="512" rx="116"/></clipPath></defs>
+</svg>
