@@ -239,7 +239,8 @@
       <div class="cfg-label">PERFIS NESTE APARELHO</div>
       ${perfis().map(o => `<div class="perfil-linha ${o.id === p.id ? 'ativo' : ''}">${avatarHtml(o, 26)}<span>${esc(o.nome)}<small>${o.tipo === 'google' ? esc(o.email || '') : 'local'}</small></span>${o.id === p.id ? '<em>EM USO</em>' : `<button onclick="Conta.trocar('${o.id}')">USAR</button><button class="x" onclick="Conta.remover('${o.id}')">✕</button>`}</div>`).join('')}
       <div style="display:flex;gap:8px;margin-top:6px"><input class="nutri-input" id="conta-novo-nome" placeholder="Nome do novo perfil" maxlength="16" style="flex:1;text-align:left"><button class="btn-mini" style="flex:0 0 auto;padding:0 14px" onclick="Conta.novo(document.getElementById('conta-novo-nome').value)">＋ CRIAR</button></div>
-      <div class="cfg-hint-line">// Cada pessoa tem sua rotina, cargas, agenda e dieta separadas. Ideal para dividir o celular ou usar com alunos.</div>`;
+      <div class="cfg-hint-line">// Cada pessoa tem sua rotina, cargas, agenda e dieta separadas. Ideal para dividir o celular ou usar com alunos.</div>
+      <div class="cfg-hint-line"><a href="privacidade.html" target="_blank" style="color:var(--cyan)">Política de privacidade e termos de uso</a></div>`;
   }
 
   window.Conta = {

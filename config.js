@@ -7,5 +7,5 @@
    perfis locais (sem login) normalmente.
 ══════════════════════════════════════════════════════════════════ */
 window.GYM_CONFIG = {
-  googleClientId: ''
+  googleClientId: '190170543409-st9jd72ga0mq6gp75qdkcnqdsag3ka3f.apps.googleusercontent.com'
 };
