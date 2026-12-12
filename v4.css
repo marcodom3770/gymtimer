@@ -160,3 +160,17 @@ textarea.nutri-input { font-size: 13px; resize: none; }
 .dr-k button { display: block; margin: 4px 0 0 auto; background: none; border: none; color: var(--pink); cursor: pointer; font-size: 12px; }
 
 @media (max-width: 360px) { .assist-tipos { grid-template-columns: repeat(2, 1fr); } .nutri-metas { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── v4.1: opções numeradas, segurar para falar, contagens ── */
+#assist-fab { -webkit-touch-callout: none; user-select: none; touch-action: none; }
+#assist-fab.ouvindo { transform: scale(1.18); }
+#assist-fab.ouvindo::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid var(--pink);
+  animation: micPulse 1s infinite; pointer-events: none;
+}
+.as-opcoes { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.as-opcoes li { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid rgba(var(--cyan-rgb), .3); border-radius: 10px; cursor: pointer; background: rgba(var(--panel-rgb), .5); }
+.as-opcoes li:active { background: rgba(var(--cyan-rgb), .18); }
+.as-opcoes li b { min-width: 24px; height: 24px; border-radius: 50%; background: var(--cyan); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.as-opcoes li small { color: var(--dim); margin-left: auto; font-size: 10px; text-align: right; }
+.ab-cont { color: var(--yellow); font-size: 1.3em; }

@@ -2,7 +2,7 @@
 
 App de treino completo (PWA) — funciona no navegador, pode ser instalado no celular e roda offline.
 
-**Versão 4.0.0** · Desenvolvido por Marcos Roberto
+**Versão 4.1.0** · Desenvolvido por Marcos Roberto
 
 ---
 
@@ -35,6 +35,17 @@ O app divide o trabalho entre **4 agentes** e vários provedores gratuitos:
 | ⚡ IA Turbo (Puter.js) | Conta Puter grátis (sem chave) | Conversa avançada + **análise de fotos** no celular |
 | 💻 Gemini Nano | Grátis, no próprio Chrome de computador | Conversa e fotos offline (PCs compatíveis) |
 | 🌐 Pollinations | Grátis, sem conta | Conversa por texto (fila de ~30 s entre pedidos) |
+
+### 🎙️ Comandos de voz (exemplos)
+
+- **Segure o botão do assistente** em qualquer tela para falar; solte para enviar. Um toque rápido abre o painel.
+- "toca a rádio" → lista numerada → diga ou digite **"3"** · "rádio rock" · "próxima rádio" · "parar rádio"
+- "treino livre cardio" → abre e **inicia em 5 segundos** (diga "agora" ou "cancelar")
+- "começar em 10 segundos" · "descanso de 90 segundos" · "meta de 8 séries" · "pular descanso" · "+15"
+- "rotina de quarta" · "ajustes de alertas" · "como faz supino" · "bebi água" · "marmitas" · "foto do prato"
+- "trocar tema" / "tema aleatório" / "efeito de fundo" · "vira robô" · "seu nome agora é Luna"
+- Não lembra o nome? Fale do seu jeito ("calendário de treino", "marmitinha") — ele entende ou mostra **opções parecidas numeradas**.
+- "o que posso falar" → todas as categorias de comandos
 
 ## 🎨 Temas
 

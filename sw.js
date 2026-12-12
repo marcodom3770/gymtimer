@@ -5,7 +5,7 @@
    - Requisições externas (IA, rádios, APIs) e não-GET: NUNCA passam pelo cache
      (a versão antiga tentava cachear POST da IA e streams de rádio, quebrando ambos)
 ══════════════════════════════════════════════════════════════════ */
-const VERSAO = '4.0.0';
+const VERSAO = '4.1.0';
 const CACHE_NAME = 'marcodom-gym-v' + VERSAO;
 
 const ARQUIVOS = [

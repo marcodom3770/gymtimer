@@ -19,7 +19,7 @@
     { id: 'energia', nome: 'Orbe de energia', emoji: '🔮' }
   ];
 
-  const st = { falando: false, amp: 0, ampAlvo: 0, aberto: false, ouvindo: false, historico: [], eventos: [], ultimaSugestao: 0, sugeridos: new Set(), telaDesde: Date.now(), tela: '', cliquesTela: 0, trocas: [] };
+  const st = { escolha: null, contagem: null, ultimaFoiVoz: false, falando: false, amp: 0, ampAlvo: 0, aberto: false, ouvindo: false, historico: [], eventos: [], ultimaSugestao: 0, sugeridos: new Set(), telaDesde: Date.now(), tela: '', cliquesTela: 0, trocas: [] };
 
   // ── CORES ──────────────────────────────────────────────────────────
   function rgb() {
@@ -140,7 +140,23 @@
     const fab = document.createElement('button');
     fab.id = 'assist-fab'; fab.setAttribute('aria-label', 'Abrir assistente');
     fab.innerHTML = '<canvas width="128" height="128"></canvas>';
-    fab.onclick = () => (st.aberto ? fechar() : abrir());
+    // Toque = abre o painel · Segurar = grava sua voz e executa (sem abrir o painel)
+    let lpT = 0, segurou = false;
+    const iniciaToque = e => {
+      segurou = false;
+      clearTimeout(lpT);
+      lpT = setTimeout(() => { segurou = true; ouvir({ rapido: true, segurando: true }); }, 380);
+    };
+    const fimToque = () => {
+      clearTimeout(lpT);
+      if (segurou) setTimeout(() => { if (st.ouvindo) pararOuvir(); }, 250);
+    };
+    fab.addEventListener('pointerdown', iniciaToque);
+    fab.addEventListener('pointerup', fimToque);
+    fab.addEventListener('pointerleave', fimToque);
+    fab.addEventListener('pointercancel', fimToque);
+    fab.addEventListener('contextmenu', e => e.preventDefault());
+    fab.onclick = e => { if (segurou) { e.preventDefault(); segurou = false; return; } st.aberto ? fechar() : abrir(); };
     document.body.appendChild(fab);
 
     const bolha = document.createElement('div');
@@ -330,7 +346,7 @@
       if (tem('menos 15', '-15', 'diminui', 'menos tempo')) return () => { ajustarDescanso(-15); return 'Tirei 15 segundos do descanso.'; };
       if (tem('pausa', 'pausar', 'continua', 'continuar', 'iniciar descanso', 'comecar descanso', 'play')) return () => { togglePlayPause(); return timerRodando ? 'Descanso iniciado.' : 'Pausado.'; };
     }
-    if (tem('treino de hoje', 'treino do dia', 'iniciar treino', 'comecar treino', 'bora treinar', 'vamos treinar')) return () => { fechar(); iniciarTreinoDeHoje(); return 'Iniciando o treino de hoje. Foco total!'; };
+    if (tem('treino de hoje', 'treino do dia', 'iniciar treino', 'comecar treino', 'bora treinar', 'vamos treinar')) return () => CMD('Iniciar treino de hoje') || 'Iniciando o treino de hoje. Foco total!';
     m = t.match(/treino livre(?: de)? ?(musculacao|cardio|hiit)?/);
     if (m) return () => { if (m[1]) selecionarModo(m[1]); else irParaSelecao(); return m[1] ? 'Treino livre de ' + m[1] + ' pronto.' : 'Escolha o tipo: musculação, cardio ou HIIT.'; };
     if (tem('marmita')) return () => { Nutri.abrir('marmitas'); return 'Vamos montar suas marmitas! Escolha a quantidade, o orçamento e marque o que você tem em casa — eu monto os cardápios, a lista de compras e o modo de preparo.'; };
@@ -369,28 +385,314 @@
     if (tem('desliga a voz', 'sem voz', 'desligar voz')) return () => { cfg.voz = false; salvarCfg(); atualizarStatusLinha(); return 'Voz do assistente desligada. Vou responder só por texto.'; };
     if (tem('liga a voz', 'ligar voz', 'com voz')) return () => { cfg.voz = true; salvarCfg(); atualizarStatusLinha(); return 'Voz ligada!'; };
     if (tem('conectar ia', 'ia turbo', 'puter')) return () => { iaConectarTurbo(); return 'Vou abrir o login da IA Turbo (conta Puter grátis). Com ela eu enxergo fotos.'; };
-    if (tem('o que voce faz', 'ajuda', 'o que voce sabe', 'comandos', 'como funciona')) return () =>
+    if (tem('o que posso falar', 'comandos', 'lista de comandos', 'opcoes')) return () => { listarCategorias(); return ''; };
+    if (tem('o que voce faz', 'ajuda', 'o que voce sabe', 'como funciona')) return () =>
       'Posso: ▶ iniciar seu treino · 🎬 mostrar como fazer qualquer exercício (com vídeo) · 🤖 criar treino até por fotos dos seus equipamentos · 🍱 montar marmitas pelo seu orçamento e o que tem em casa · 📸 calcular macros pela foto do prato · 💧 registrar água · 🎨 trocar o tema · e responder dúvidas de treino e nutrição. É só pedir!';
     if (/^(oi|ola|e ai|eae|bom dia|boa tarde|boa noite|hey|opa)\b/.test(t) && t.length < 20) return () => `Oi, ${primeiroNome()}! Como posso ajudar?`;
     if (/^(obrigad|valeu|vlw|show|top|beleza)/.test(t)) return () => 'Tamo junto! 💪 Se precisar, é só chamar.';
     return null;
   }
 
+  // ══════════════════════════════════════════════════════════════════
+  //  COMANDOS AVANÇADOS (v4.1): escolhas numeradas, rádio por voz,
+  //  contagens regressivas, catálogo com busca aproximada
+  // ══════════════════════════════════════════════════════════════════
+  const NUMEROS = { um: 1, uma: 1, primeiro: 1, primeira: 1, dois: 2, duas: 2, segundo: 2, segunda: 2, tres: 3, terceiro: 3, terceira: 3, quatro: 4, quarto: 4, quarta: 4,
+    cinco: 5, quinto: 5, quinta: 5, seis: 6, sexto: 6, sexta: 6, sete: 7, setimo: 7, setima: 7, oito: 8, oitavo: 8, oitava: 8, nove: 9, nono: 9, nona: 9, dez: 10, decimo: 10, decima: 10,
+    onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, noventa: 90, cem: 100 };
+  // "3", "opção três", "a segunda", "número 12" → 3 / 2 / 12
+  function lerNumero(t) {
+    t = nrm(t).replace(/\b(opcao|numero|n|a|o|e|de|da|do|quero|escolho|toca|tocar|coloca|radio|estacao|item)\b/g, ' ').trim();
+    const d = t.match(/\b(\d{1,3})\b/); if (d) return parseInt(d[1]);
+    let soma = 0, achou = false;
+    t.split(/\s+/).forEach(p => { if (NUMEROS[p] != null) { soma += NUMEROS[p]; achou = true; } });
+    return achou ? soma : null;
+  }
+  // segundos em frases como "em 10 segundos", "daqui a meio minuto", "1 minuto e meio"
+  function lerSegundos(t) {
+    t = nrm(t);
+    if (/meio minuto/.test(t)) return 30;
+    const m = t.match(/(\d+|[a-z]+)\s*(segundo|seg|s\b|minuto|min)/);
+    if (!m) return null;
+    let n = /^\d+$/.test(m[1]) ? parseInt(m[1]) : NUMEROS[m[1]];
+    if (n == null) return null;
+    if (/^min/.test(m[2])) n *= 60;
+    if (/e meio/.test(t) && /^min/.test(m[2])) n += 30;
+    return n;
+  }
+
+  // ── Semelhança entre textos (para entender nomes "mais ou menos") ──
+  const PARADAS = new Set(['a', 'o', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na', 'um', 'uma', 'pra', 'para', 'por', 'me', 'meu', 'minha', 'quero', 'queria', 'abre', 'abrir', 'abra', 'vai', 'ir', 'mostra', 'mostrar', 'ver', 'coloca', 'colocar', 'liga', 'ligar', 'tela', 'opcao', 'por', 'favor', 'agora', 'o', 'que', 'eu', 'voce', 'pode', 'ai', 'la', 'aqui']);
+  const tokens = s => nrm(s).split(' ').filter(w => w.length > 1 && !PARADAS.has(w));
+  function bigramas(s) { const x = ' ' + nrm(s) + ' '; const out = []; for (let i = 0; i < x.length - 1; i++) out.push(x.slice(i, i + 2)); return out; }
+  function dice(a, b) {
+    const A = bigramas(a), B = bigramas(b); if (!A.length || !B.length) return 0;
+    const m = new Map(); A.forEach(g => m.set(g, (m.get(g) || 0) + 1));
+    let inter = 0; B.forEach(g => { const c = m.get(g); if (c) { inter++; m.set(g, c - 1); } });
+    return 2 * inter / (A.length + B.length);
+  }
+  function parecido(entrada, frase) {
+    const te = tokens(entrada), tf = tokens(frase);
+    if (!tf.length || !te.length) return 0;
+    let hits = 0;
+    tf.forEach(w => { if (te.some(x => x === w || (x.length > 3 && w.length > 3 && (x.startsWith(w.slice(0, 4)) || w.startsWith(x.slice(0, 4)))) || (w.length > 4 && dice(x, w) > .72))) hits++; });
+    const cobertura = hits / tf.length, precisao = hits / te.length;
+    return Math.max(dice(te.join(' '), tf.join(' ')) * .9, cobertura * .7 + precisao * .3);
+  }
+
+  // ── Escolha pendente (opções numeradas) ────────────────────────────
+  function oferecerOpcoes(pergunta, opcoes, op = {}) {
+    // opcoes: [{ rot, fn, extra }]
+    st.escolha = { opcoes, expira: Date.now() + 120000 };
+    const lista = opcoes.map((o, i) => `<li><b>${i + 1}</b> ${typeof esc === 'function' ? esc(o.rot) : o.rot}${o.extra ? ' <small>' + o.extra + '</small>' : ''}</li>`).join('');
+    const html = `${pergunta}<ol class="as-opcoes">${lista}</ol><small class="as-prov">Diga ou digite o número · "cancelar" para sair</small>`;
+    const box = document.getElementById('assist-msgs');
+    if (box) { const d = document.createElement('div'); d.className = 'as-msg ia'; d.innerHTML = html; box.appendChild(d); box.scrollTop = box.scrollHeight;
+      d.querySelectorAll('.as-opcoes li').forEach((li, i) => { li.onclick = () => escolher(i + 1); }); }
+    if (!st.aberto) mostrarBolha(pergunta + ' ' + opcoes.slice(0, 4).map((o, i) => (i + 1) + ') ' + o.rot).join(' · ') + (opcoes.length > 4 ? ' …' : ''), opcoes.slice(0, 3).map((o, i) => [String(i + 1) + ' ' + o.rot.slice(0, 14), () => escolher(i + 1)]));
+    // fala os primeiros itens com números
+    const fala = pergunta + ' ' + opcoes.slice(0, op.falarAte || 8).map((o, i) => `${i + 1}: ${o.rot.replace(/[^\wÀ-ú\s&/+-]/g, '')}`).join('. ') + (opcoes.length > (op.falarAte || 8) ? `. E mais ${opcoes.length - (op.falarAte || 8)} opções na tela.` : '.') + ' Qual número?';
+    if (cfg.voz && typeof falar === 'function') falar(fala, pergunta);
+    chips(opcoes.slice(0, 8).map((o, i) => [`${i + 1} · ${o.rot}`, () => { escolher(i + 1); }]));
+    if (st.ultimaFoiVoz) ouvirDepoisDeFalar();
+  }
+  function escolher(n) {
+    const e = st.escolha; if (!e) return false;
+    const o = e.opcoes[n - 1];
+    if (!o) { dizer(`Não tem a opção ${n}. Escolha de 1 a ${e.opcoes.length}.`); return true; }
+    st.escolha = null;
+    rodar(() => o.fn());
+    return true;
+  }
+  function tratarEscolha(txt) {
+    const e = st.escolha; if (!e) return false;
+    if (Date.now() > e.expira) { st.escolha = null; return false; }
+    const t = nrm(txt);
+    if (/^(cancela|cancelar|nenhum|nenhuma|deixa|esquece|sair|nao)\b/.test(t)) { st.escolha = null; dizer('Ok, cancelado.'); return true; }
+    const n = lerNumero(t);
+    if (n && t.split(' ').length <= 4) return escolher(n);
+    // também aceita parte do nome da opção
+    let melhor = -1, nota = 0;
+    e.opcoes.forEach((o, i) => { const s = parecido(t, o.rot); if (s > nota) { nota = s; melhor = i; } });
+    if (nota >= .55) return escolher(melhor + 1);
+    return false;
+  }
+
+  // ── Contagem regressiva para executar algo ─────────────────────────
+  function contagem(rotulo, segundos, fn) {
+    cancelarContagem(true);
+    let falta = Math.max(1, Math.min(600, segundos));
+    const b = document.getElementById('assist-bolha');
+    const desenhar = () => {
+      if (!b) return;
+      b.innerHTML = `<div class="ab-txt">⏳ ${rotulo} em <b class="ab-cont">${falta}s</b></div>
+        <div class="ab-acoes"><button id="ab-agora">▶ AGORA</button><button id="ab-cancelar" class="ab-x">✕ CANCELAR</button></div>`;
+      b.querySelector('#ab-agora').onclick = e => { e.stopPropagation(); finalizar(); };
+      b.querySelector('#ab-cancelar').onclick = e => { e.stopPropagation(); cancelarContagem(); };
+      b.classList.add('vis');
+    };
+    const finalizar = () => { cancelarContagem(true); esconderBolha(); try { fn(); } catch (e) {} };
+    st.contagem = { finalizar, rotulo };
+    desenhar(); clearTimeout(_bolhaT);
+    if (cfg.voz && typeof falar === 'function') falar(`${rotulo} em ${falta} segundos. Diga "agora" ou "cancelar".`, `${falta} segundos`);
+    st.contagem.timer = setInterval(() => {
+      falta--;
+      const el = b && b.querySelector('.ab-cont'); if (el) el.textContent = falta + 's';
+      if (falta <= 3 && falta > 0 && typeof tocarBeepNormal === 'function') tocarBeepNormal(falta);
+      if (falta <= 0) finalizar();
+    }, 1000);
+  }
+  function cancelarContagem(silencioso) {
+    if (!st.contagem) return false;
+    clearInterval(st.contagem.timer); st.contagem = null;
+    if (!silencioso) { esconderBolha(); dizer('Contagem cancelada.'); }
+    return true;
+  }
+  // Inicia o descanso/treino do cronômetro (se ainda não estiver rodando)
+  const iniciarCronometro = () => { if (telaAtual() === 'screen-timer' && !timerRodando) togglePlayPause(); };
+
+  // ── RÁDIO POR VOZ ──────────────────────────────────────────────────
+  function listaRadios() { try { return RADIO_ESTACOES; } catch (e) { return []; } }
+  function tocarRadio(idx) {
+    const est = listaRadios()[idx]; if (!est) return 'Essa rádio não existe.';
+    try { radioTocar(idx); } catch (e) { return 'Não consegui tocar a rádio.'; }
+    return `Tocando ${est.nome.replace(/[^\wÀ-ú\s&/+-]/g, '').trim()}. Diga "próxima rádio" para trocar ou "parar rádio".`;
+  }
+  function pedirRadio(resto) {
+    const radios = listaRadios();
+    if (typeof carregarRadiosBrasil === 'function' && !radioBrasilCarregado) carregarRadiosBrasil();
+    if (!radios.length) return 'Nenhuma rádio disponível agora.';
+    const n = lerNumero(resto);
+    if (n && n <= radios.length && tokens(resto).length <= 2) return tocarRadio(n - 1);
+    const alvo = nrm(resto);
+    if (alvo && alvo.length > 2) {
+      const notas = radios.map((r, i) => ({ i, s: Math.max(parecido(alvo, r.nome), parecido(alvo, r.tag || '') * .9) })).sort((a, b) => b.s - a.s);
+      if (notas[0].s >= .62 && (!notas[1] || notas[0].s - notas[1].s > .08)) return tocarRadio(notas[0].i);
+      const boas = notas.filter(x => x.s >= .3).slice(0, 6);
+      if (boas.length) { oferecerOpcoes(`Achei estas rádios parecidas com "${resto}":`, boas.map(x => ({ rot: radios[x.i].nome, extra: radios[x.i].tag, fn: () => tocarRadio(x.i) }))); return ''; }
+    }
+    oferecerOpcoes(`Tenho ${radios.length} rádios. Qual você quer ouvir?`, radios.map((r, i) => ({ rot: r.nome, extra: r.tag, fn: () => tocarRadio(i) })), { falarAte: 10 });
+    return '';
+  }
+
+  // ── CATÁLOGO DE COMANDOS (entende nomes aproximados) ───────────────
+  const DIAS = { segunda: 'segunda', terca: 'terca', quarta: 'quarta', quinta: 'quinta', sexta: 'sexta', sabado: 'sabado', domingo: 'domingo' };
+  const SECOES = [['tema', 'sec-aparencia'], ['tempos', 'sec-tempos'], ['metas', 'sec-metas'], ['alertas', 'sec-alertas'], ['saude', 'sec-saude'], ['sistema', 'sec-sistema'], ['backup', 'sec-dados'], ['dados', 'sec-dados'], ['assistente', 'sec-ia']];
+  const abrirSecao = id => { irParaConfig(); setTimeout(() => scrollToCfg(id), 120); };
+  const CATALOGO = [
+    // TREINO
+    { g: 'Treino', rot: 'Iniciar treino de hoje', frases: ['iniciar treino de hoje', 'treino do dia', 'bora treinar', 'comecar treino', 'vamos treinar'], fn: () => { iniciarTreinoDeHoje(); if (telaAtual() === 'screen-timer') setTimeout(() => contagem('Começando o primeiro descanso', 5, iniciarCronometro), 900); return ''; } },
+    { g: 'Treino', rot: 'Treino livre de musculação', frases: ['treino livre musculacao', 'musculacao livre', 'modo musculacao'], fn: () => { selecionarModo('musculacao'); setTimeout(() => contagem('Iniciando o treino', 5, iniciarCronometro), 900); return ''; } },
+    { g: 'Treino', rot: 'Treino livre de cardio', frases: ['treino livre cardio', 'cardio livre', 'modo cardio', 'fazer cardio'], fn: () => { selecionarModo('cardio'); setTimeout(() => contagem('Iniciando o cardio', 5, iniciarCronometro), 900); return ''; } },
+    { g: 'Treino', rot: 'Treino livre HIIT', frases: ['treino livre hiit', 'hiit livre', 'modo hiit', 'fazer hiit', 'treino intervalado'], fn: () => { selecionarModo('hiit'); setTimeout(() => contagem('Iniciando o HIIT', 5, iniciarCronometro), 900); return ''; } },
+    { g: 'Treino', rot: 'Escolher tipo de treino livre', frases: ['treino livre', 'tipo de treino'], fn: () => { oferecerOpcoes('Qual treino livre?', [{ rot: 'Musculação', fn: () => CMD('Treino livre de musculação') }, { rot: 'Cardio', fn: () => CMD('Treino livre de cardio') }, { rot: 'HIIT', fn: () => CMD('Treino livre HIIT') }]); return ''; } },
+    { g: 'Treino', rot: 'Rotina semanal', frases: ['rotina semanal', 'minha rotina', 'treinos da semana', 'semana'], fn: () => { abrirSemana(); return 'Abri sua rotina semanal.'; } },
+    { g: 'Treino', rot: 'Personal IA (criar treino)', frases: ['personal ia', 'criar treino', 'montar treino', 'novo plano de treino', 'personal trainer'], fn: () => { abrirPersonalIA(); return 'Abri o Personal IA.'; } },
+    { g: 'Treino', rot: 'Ver meu plano da IA', frases: ['meu plano', 'ver plano', 'plano da ia', 'plano atual'], fn: () => { if (!localStorage.getItem('pt_plano_v1')) return 'Você ainda não tem um plano da IA. Diga "criar treino".'; abrirPersonalIA(); verPlanoAtual(); return 'Aqui está seu plano.'; } },
+    { g: 'Treino', rot: 'Agenda e estatísticas', frases: ['agenda', 'calendario', 'historico de treinos', 'estatisticas', 'meu progresso'], fn: () => { abrirAgenda(); return 'Abri sua agenda.'; } },
+    { g: 'Treino', rot: 'Qual é meu próximo treino', frases: ['proximo treino', 'quando treino', 'qual o proximo treino'], fn: () => {
+      const ordem = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'], hoje = new Date().getDay();
+      for (let k = 0; k < 7; k++) { const d = ordem[(hoje + k) % 7], l = planejamentoSemanal[d] || []; if (l.length) return `${k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : 'Na ' + NOMES_DIAS_ROTINA[d].toLowerCase()} você tem ${l.length} exercício${l.length > 1 ? 's' : ''}: ${l.slice(0, 4).map(x => x.nome).join(', ')}${l.length > 4 ? ' e mais' : ''}.`; }
+      return 'Sua rotina está vazia. Diga "criar treino" que eu monto um plano.'; } },
+    { g: 'Treino', rot: 'Finalizar / sair do treino', frases: ['finalizar treino', 'encerrar treino', 'sair do treino', 'terminar treino'], fn: () => { if (telaAtual() === 'screen-timer') voltarDoTimer(); else if (telaAtual() === 'screen-pt-treino') voltarPlanoIA(); return 'Treino encerrado.'; } },
+    // NUTRIÇÃO
+    { g: 'Nutrição', rot: 'Montar marmitas', frases: ['marmitas', 'montar marmita', 'marmita da semana', 'comida da semana'], fn: () => { Nutri.abrir('marmitas'); return 'Vamos montar suas marmitas.'; } },
+    { g: 'Nutrição', rot: 'Macros pela foto do prato', frases: ['foto do prato', 'analisar prato', 'macros', 'calorias do prato', 'quantas calorias'], fn: () => { Nutri.abrir('prato'); setTimeout(() => { const f = document.getElementById('np-foto'); if (f) f.click(); }, 400); return 'Tire uma foto do prato.'; } },
+    { g: 'Nutrição', rot: 'Diário alimentar', frases: ['diario alimentar', 'o que comi', 'calorias de hoje', 'meu diario'], fn: () => { Nutri.abrir('diario'); return 'Seu diário de hoje.'; } },
+    { g: 'Nutrição', rot: 'Dieta e hidratação (IMC)', frases: ['dieta', 'imc', 'calcular dieta', 'peso ideal'], fn: () => { abrirDieta(); return 'Abri dieta e hidratação.'; } },
+    { g: 'Nutrição', rot: 'Registrar 1 copo de água', frases: ['bebi agua', 'bebi um copo', 'registrar agua', 'mais um copo', 'tomei agua'], fn: () => intencaoLocal('bebi agua')() },
+    { g: 'Nutrição', rot: 'Quanto de água eu bebi', frases: ['quanto de agua', 'quantos copos', 'minha agua'], fn: () => intencaoLocal('quantos copos')() },
+    // MÚSICA
+    { g: 'Música', rot: 'Escolher uma rádio', frases: ['radio', 'tocar radio', 'ouvir radio', 'estacoes de radio', 'toca uma radio'], fn: () => pedirRadio('') },
+    { g: 'Música', rot: 'Próxima rádio', frases: ['proxima radio', 'trocar radio', 'outra radio'], fn: () => { if (!radioTocando) return pedirRadio(''); radioProxima(); return 'Próxima rádio.'; } },
+    { g: 'Música', rot: 'Rádio anterior', frases: ['radio anterior', 'voltar radio'], fn: () => { if (!radioTocando) return pedirRadio(''); radioAnterior(); return 'Rádio anterior.'; } },
+    { g: 'Música', rot: 'Parar a rádio', frases: ['parar radio', 'desligar radio', 'para a radio'], fn: () => { radioParar(); return 'Rádio parada.'; } },
+    { g: 'Música', rot: 'Tocar / pausar minhas músicas', frases: ['tocar musica', 'pausar musica', 'play musica', 'minhas musicas'], fn: () => { if (!muzPlaylist.length) { muzAbrirPlayer(); return 'Carregue suas músicas no player primeiro.'; } muzPlayPause(); return muzTocando ? 'Tocando suas músicas.' : 'Música pausada.'; } },
+    { g: 'Música', rot: 'Próxima música', frases: ['proxima musica', 'pula musica', 'proxima faixa'], fn: () => { if (radioTocando) { radioProxima(); return 'Próxima rádio.'; } muzProxima(); return 'Próxima música.'; } },
+    { g: 'Música', rot: 'Música anterior', frases: ['musica anterior', 'voltar musica'], fn: () => { muzAnterior(); return 'Música anterior.'; } },
+    { g: 'Música', rot: 'Aumentar volume', frases: ['aumentar volume', 'mais alto', 'aumenta o som', 'volume mais'], fn: () => { if (radioTocando) radioSetVolume(Math.min(100, radioVolume + 15)); else muzSetVolume(Math.min(100, muzVolume + 15)); return 'Volume em ' + (radioTocando ? radioVolume : muzVolume) + '%.'; } },
+    { g: 'Música', rot: 'Diminuir volume', frases: ['diminuir volume', 'mais baixo', 'abaixa o som', 'volume menos'], fn: () => { if (radioTocando) radioSetVolume(Math.max(0, radioVolume - 15)); else muzSetVolume(Math.max(0, muzVolume - 15)); return 'Volume em ' + (radioTocando ? radioVolume : muzVolume) + '%.'; } },
+    { g: 'Música', rot: 'Abrir o player', frases: ['player', 'abrir player', 'tela de musica', 'equalizador'], fn: () => { muzAbrirPlayer(); return 'Abri o player.'; } },
+    // APARÊNCIA E APP
+    { g: 'App', rot: 'Trocar tema', frases: ['trocar tema', 'temas', 'mudar tema', 'aparencia'], fn: () => { oferecerOpcoes('Qual tema?', TEMA.PRESETS.map(p => ({ rot: p.nome, extra: p.emoji, fn: () => { temaEscolherPreset(p.id); return 'Tema ' + p.nome + ' aplicado!'; } })), { falarAte: 8 }); return ''; } },
+    { g: 'App', rot: 'Tema aleatório', frases: ['tema aleatorio', 'surpreenda', 'outro tema', 'proximo tema'], fn: () => { const p = aleatorio(TEMA.PRESETS); temaEscolherPreset(p.id); return 'Tema ' + p.nome + '!'; } },
+    { g: 'App', rot: 'Trocar efeito de fundo', frases: ['efeito de fundo', 'trocar efeito', 'animacao de fundo'], fn: () => { oferecerOpcoes('Qual efeito de fundo?', TEMA.EFEITOS.map(e => ({ rot: e.nome, fn: () => { temaSet('efeito', e.id); return 'Efeito ' + e.nome + ' ativado.'; } }))); return ''; } },
+    { g: 'App', rot: 'Trocar aparência do assistente', frases: ['trocar avatar', 'aparencia do assistente', 'mudar assistente', 'virar robo', 'virar nuvem'], fn: () => { oferecerOpcoes('Como você quer que eu fique?', TIPOS.map(x => ({ rot: x.nome, fn: () => { set('tipo', x.id); return 'Pronto, agora sou ' + x.nome.toLowerCase() + '!'; } }))); return ''; } },
+    { g: 'App', rot: 'Ajustes', frases: ['ajustes', 'configuracoes', 'config'], fn: () => { oferecerOpcoes('Qual parte dos ajustes?', SECOES.filter((s, i, a) => a.findIndex(x => x[1] === s[1]) === i).map(([n, id]) => ({ rot: n.charAt(0).toUpperCase() + n.slice(1), fn: () => { abrirSecao(id); return ''; } }))); return ''; } },
+    { g: 'App', rot: 'Configurar voz', frases: ['configurar voz', 'voz do app', 'velocidade da voz'], fn: () => { irParaVozConfig(); return 'Abri a configuração de voz.'; } },
+    { g: 'App', rot: 'Exportar backup', frases: ['exportar backup', 'fazer backup', 'salvar meus dados'], fn: () => { exportarBackup(); return 'Backup exportado para seus downloads.'; } },
+    { g: 'App', rot: 'Tela cheia', frases: ['tela cheia', 'fullscreen', 'ampliar tela'], fn: () => { toggleFullscreen(); return ''; } },
+    { g: 'App', rot: 'Tela inicial', frases: ['inicio', 'tela inicial', 'home', 'menu principal'], fn: () => { irPara('screen-home'); return ''; } },
+    { g: 'App', rot: 'Conectar IA Turbo (fotos)', frases: ['conectar ia', 'ia turbo', 'puter'], fn: () => { iaConectarTurbo(); return 'Abrindo o login da IA Turbo.'; } },
+    { g: 'Info', rot: 'Que horas são', frases: ['que horas sao', 'hora agora', 'horas'], fn: () => { const d = new Date(); return `Agora são ${d.getHours()} horas e ${d.getMinutes()} minutos.`; } },
+    { g: 'Info', rot: 'Minha sequência de treinos', frases: ['minha sequencia', 'streak', 'quantos dias seguidos', 'quantos treinos'], fn: () => intencaoLocal('sequencia')() },
+    { g: 'Info', rot: 'O que você sabe fazer', frases: ['o que voce faz', 'ajuda', 'comandos', 'o que posso falar', 'opcoes'], fn: () => { listarCategorias(); return ''; } }
+  ];
+  function CMD(rot) { const c = CATALOGO.find(x => x.rot === rot); return c ? rodar(c.fn) : ''; }
+  function listarCategorias() {
+    const grupos = [...new Set(CATALOGO.map(c => c.g))];
+    oferecerOpcoes('Posso fazer muita coisa! Escolha uma categoria:', grupos.map(g => ({ rot: g, extra: CATALOGO.filter(c => c.g === g).length + ' comandos', fn: () => {
+      oferecerOpcoes(`Comandos de ${g}:`, CATALOGO.filter(c => c.g === g).map(c => ({ rot: c.rot, fn: c.fn })), { falarAte: 6 }); return '';
+    } })));
+  }
+  function buscarCatalogo(txt) {
+    return CATALOGO.map(c => ({ c, s: Math.max(parecido(txt, c.rot), ...c.frases.map(f => parecido(txt, f))) })).sort((a, b) => b.s - a.s);
+  }
+
+  // ── Intenções avançadas (antes das básicas) ────────────────────────
+  function intencaoAvancada(txt) {
+    const t = nrm(txt);
+    // contagem em andamento: "agora" / "cancelar"
+    if (st.contagem) {
+      if (/^(agora|ja|vai|bora|inicia|comeca)\b/.test(t)) return () => { st.contagem.finalizar(); return ''; };
+      if (/^(cancela|cancelar|para|espera|nao)\b/.test(t)) return () => { cancelarContagem(); return ''; };
+    }
+    // rádio: "toca a rádio", "rádio 3", "coloca rádio rock"
+    let m = t.match(/^(?:(?:toca|tocar|toque|coloca|colocar|bota|liga|ligar|quero ouvir|ouvir|poe|põe)\s+(?:uma\s+|a\s+|na\s+)?)?(?:radio|estacao)\s*(.*)$/);
+    if (m && !/^(anterior|proxima|parar|desliga)/.test(m[1])) return () => pedirRadio(m[1] || '');
+    // treino livre com tipo + contagem
+    m = t.match(/(?:treino )?livre (?:de )?(musculacao|cardio|hiit)|^(?:quero |vamos |bora )?(?:fazer |treinar )?(cardio|hiit|musculacao)$/);
+    if (m) { const tipo = m[1] || m[2]; return () => CMD(tipo === 'cardio' ? 'Treino livre de cardio' : tipo === 'hiit' ? 'Treino livre HIIT' : 'Treino livre de musculação'); }
+    // "começar/iniciar em 10 segundos", "daqui a 1 minuto inicia"
+    const segs = lerSegundos(t);
+    if (segs && /(comec|inici|start|play|descanso|treino|vai)/.test(t) && /(em|daqui|dentro)/.test(t)) return () => {
+      if (telaAtual() !== 'screen-timer') { iniciarTreinoDeHoje(); }
+      setTimeout(() => contagem('Iniciando', segs, iniciarCronometro), telaAtual() === 'screen-timer' ? 0 : 900); return '';
+    };
+    // "descanso de 90 segundos" / "descanso de 2 minutos"
+    if (segs && /descanso/.test(t) && /(de|para|muda|coloca|ajusta|define)/.test(t)) return () => {
+      if (modoPlanejadoAtivo) { tempoRotina = segs; persistirTempos(); atualizarDisplayTempoRotina(); }
+      else { tempoPorModo[modoTreino] = segs; persistirTempos(); atualizarDisplayTempoModo(modoTreino); atualizarStatsModo(); }
+      if (telaAtual() === 'screen-timer' && !timerRodando) { tempoAtual = segs; resetTimer(true); }
+      return `Descanso ajustado para ${fmtSeg(segs)}.`;
+    };
+    // "meta de 8 séries"
+    m = t.match(/(\d+|[a-z]+) series/);
+    if (m && /(meta|quero|faz|fazer|coloca)/.test(t)) { const n = /^\d+$/.test(m[1]) ? +m[1] : NUMEROS[m[1]]; if (n) return () => {
+      const modo = modoPlanejadoAtivo ? null : modoTreino;
+      if (modo) { metaPorModo[modo] = Math.min(30, n); persistirTempos(); atualizarDisplayMetaModo(modo); atualizarStatsModo(); if (telaAtual() === 'screen-timer') { metaSeries = metaPorModo[modo]; setSeries(contador); } }
+      else { metaSeries = n; setSeries(contador); }
+      return `Meta de ${n} séries definida.`; }; }
+    // abrir dia da rotina: "rotina de quarta", "treino de sexta"
+    m = t.match(/(?:rotina|treino|exercicios)(?: de| da| do)? (segunda|terca|quarta|quinta|sexta|sabado|domingo)/);
+    if (m) return () => { abrirDia(DIAS[m[1]]); return ''; };
+    // ajustes por seção
+    m = t.match(/(?:ajustes?|configurac\w*|config)(?: de| do| da)? ?(\w+)?/);
+    if (m && m[1]) { const sec = SECOES.find(([n]) => m[1].startsWith(n.slice(0, 4))); if (sec) return () => { abrirSecao(sec[1]); return 'Abri ' + sec[0] + '.'; }; }
+    // nome do assistente: "seu nome agora é Luna"
+    m = t.match(/(?:seu nome (?:agora )?e|te chamar de|mudar (?:seu )?nome para|se chama(?:r)?) ([a-z]{2,14})/);
+    if (m) return () => { const nome = m[1].charAt(0).toUpperCase() + m[1].slice(1); set('nome', nome); return `Pode me chamar de ${nome}!`; };
+    // tipo de avatar direto
+    m = t.match(/(?:vira|virar|seja|fica|ficar|quero que voce seja)(?: um| uma)? (robo|robozinho|nuvem|onda|orbe|energia)/);
+    if (m) return () => { const id = /rob/.test(m[1]) ? 'robo' : m[1] === 'nuvem' ? 'nuvem' : /orbe|energia/.test(m[1]) ? 'energia' : 'onda'; set('tipo', id); return 'Pronto, mudei minha aparência!'; };
+    return null;
+  }
+
+  // Executa uma ação e decide se fecha o painel (quando abriu outra tela/modal)
+  function rodar(fn) {
+    const antes = telaAtual();
+    let r = '';
+    try { r = fn(); } catch (e) { r = 'Não consegui fazer isso agora (' + e.message + ').'; }
+    st.trocas = [];
+    if (r === undefined || r === null) r = '';
+    const abriuAlgo = telaAtual() !== antes || document.querySelector('#modal-demo.active');
+    if (abriuAlgo && st.aberto && !st.escolha) {
+      fechar();
+      if (r) { addMsg(r, 'ia'); mostrarBolha(r, [['💬 Continuar', () => abrir()]]); if (cfg.voz && typeof falar === 'function') falar(r, ''); }
+    } else if (r) dizer(r);
+    if (!st.escolha) setTimeout(() => chips(chipsContexto()), 300);
+    return r;
+  }
+
+  // Depois que o assistente termina de falar, volta a ouvir (conversa por voz)
+  function ouvirDepoisDeFalar() {
+    let tentativas = 0;
+    clearInterval(st._autoOuvir);
+    st._autoOuvir = setInterval(() => {
+      tentativas++;
+      const falandoAgora = st.falando || ('speechSynthesis' in window && speechSynthesis.speaking);
+      if (!falandoAgora || tentativas > 80) { clearInterval(st._autoOuvir); if (st.escolha) setTimeout(() => ouvir({ rapido: !st.aberto }), 250); }
+    }, 300);
+  }
+
   // ── PROCESSAMENTO ──────────────────────────────────────────────────
   async function executarTexto(txt, fn) {
-    if (fn) { const r = fn(); if (typeof r === 'string') dizer(r); chips(chipsContexto()); return; }
+    if (fn) { rodar(fn); return; }
+    // 1) resposta a uma lista numerada pendente
+    if (tratarEscolha(txt)) return;
+    st.escolha = null; // pediu outra coisa: descarta a lista anterior
+    // 2) comandos avançados (rádio, contagens, ajustes por voz...)
+    const av = intencaoAvancada(txt);
+    if (av) { rodar(av); return; }
+    // 3) comandos básicos
     const local = intencaoLocal(txt);
-    if (local) {
-      const antes = telaAtual();
-      const r = local();
-      st.trocas = [];
-      // Se a ação abriu outra tela ou um vídeo, recolhe o painel para não cobrir o conteúdo
-      const abriuAlgo = telaAtual() !== antes || document.querySelector('#modal-demo.active');
-      if (abriuAlgo) {
-        fechar();
-        if (r) { addMsg(r, 'ia'); mostrarBolha(r, [['💬 Continuar conversa', () => abrir()]]); if (cfg.voz && typeof falar === 'function') falar(r, ''); }
-      } else if (r) dizer(r);
-      setTimeout(() => chips(chipsContexto()), 300);
+    if (local) { rodar(local); return; }
+    // 4) catálogo com busca aproximada — se não lembrar o nome, mostra opções parecidas
+    const res = buscarCatalogo(txt);
+    if (res[0] && res[0].s >= .7 && (!res[1] || res[0].s - res[1].s > .05)) { rodar(res[0].c.fn); return; }
+    const sugestoes = res.filter(x => x.s >= .36).slice(0, 5);
+    if (sugestoes.length && tokens(txt).length <= 5) {
+      oferecerOpcoes(`Acho que você quer uma destas opções:`, sugestoes.map(x => ({ rot: x.c.rot, fn: x.c.fn })));
       return;
     }
     // Pergunta aberta → IA online (com contexto do app e ações permitidas)
@@ -410,7 +712,9 @@
       if (lbl) lbl.insertAdjacentHTML('beforeend', `<small class="as-prov">${IA.AGENTES[agente].emoji} ${IA.AGENTES[agente].nome} · ${IA.NOMES_PROV[r.provedor]}</small>`);
     } catch (e) {
       pensando.remove();
-      dizer('Não consegui falar com a IA online agora, mas posso fazer muita coisa direto no app. Tente: "iniciar treino de hoje", "como faz agachamento", "montar marmitas" ou "analisar prato".', { falar: false });
+      if (sugestoes.length) oferecerOpcoes('A IA online não respondeu agora. Talvez você queira uma destas:', sugestoes.map(x => ({ rot: x.c.rot, fn: x.c.fn })));
+      else dizer('Não consegui falar com a IA online agora, mas posso fazer muita coisa direto no app. Diga "o que posso falar" para ver todos os comandos.', { falar: false });
+      return;
     }
     chips(chipsContexto());
   }
@@ -431,28 +735,43 @@
 
   function enviar() {
     const i = document.getElementById('assist-input'); const v = i.value.trim(); if (!v) return;
-    i.value = ''; addMsg(v, 'eu'); executarTexto(v);
+    i.value = ''; st.ultimaFoiVoz = false; addMsg(v, 'eu'); executarTexto(v);
   }
 
   // ── RECONHECIMENTO DE VOZ ──────────────────────────────────────────
   let rec = null;
-  function ouvir() {
+  function ouvir(op = {}) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { toast('Seu navegador não suporta comando de voz. Use o Chrome.', 'aviso'); return; }
     if (st.ouvindo) { pararOuvir(); return; }
     try { speechSynthesis.cancel(); } catch (e) {}
-    rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+    rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = !!op.segurando;
     const input = document.getElementById('assist-input');
-    let final = '';
-    rec.onresult = e => { let parcial = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) final += e.results[i][0].transcript; else parcial += e.results[i][0].transcript; } input.value = final || parcial; };
+    const fab = document.getElementById('assist-fab');
+    let final = '', parcialAtual = '';
+    const rapido = op.rapido && !st.aberto;
+    const mostrar = txt => {
+      input.value = txt;
+      if (rapido) { const b = document.getElementById('assist-bolha'); if (b) { b.innerHTML = `<div class="ab-txt">🎙 ${txt ? esc(txt) : 'Ouvindo... ' + (op.segurando ? 'solte para enviar' : 'pode falar')}</div>`; b.classList.add('vis'); clearTimeout(_bolhaT); } }
+    };
+    rec.onresult = e => { parcialAtual = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) final += e.results[i][0].transcript + ' '; else parcialAtual += e.results[i][0].transcript; } mostrar((final + parcialAtual).trim()); };
     rec.onerror = e => { if (e.error === 'not-allowed') toast('Permita o uso do microfone para falar com o assistente.', 'aviso', 4000); else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Não entendi o áudio (' + e.error + ').', 'aviso'); };
-    rec.onend = () => { st.ouvindo = false; document.getElementById('assist-mic').classList.remove('on'); if (final.trim()) { input.value = ''; addMsg(final.trim(), 'eu'); executarTexto(final.trim()); } };
-    st.ouvindo = true; document.getElementById('assist-mic').classList.add('on');
+    rec.onend = () => {
+      st.ouvindo = false;
+      document.getElementById('assist-mic').classList.remove('on'); if (fab) fab.classList.remove('ouvindo');
+      const texto = (final + (final ? '' : parcialAtual)).trim();
+      input.value = '';
+      if (texto) { st.ultimaFoiVoz = true; addMsg(texto, 'eu'); executarTexto(texto); }
+      else if (rapido) esconderBolha();
+    };
+    st.ouvindo = true; document.getElementById('assist-mic').classList.add('on'); if (fab) fab.classList.add('ouvindo');
     input.value = ''; input.placeholder = '🎙 Ouvindo... fale agora';
-    try { rec.start(); } catch (e) { st.ouvindo = false; }
+    mostrar('');
+    if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
+    try { rec.start(); } catch (e) { st.ouvindo = false; if (fab) fab.classList.remove('ouvindo'); }
     setTimeout(() => { input.placeholder = 'Digite ou toque no 🎤 e fale...'; }, 6000);
   }
-  function pararOuvir() { if (rec) try { rec.stop(); } catch (e) {} st.ouvindo = false; const m = document.getElementById('assist-mic'); if (m) m.classList.remove('on'); }
+  function pararOuvir() { if (rec) try { rec.stop(); } catch (e) {} }
 
   // ── OBSERVADOR (ajuda proativa) ────────────────────────────────────
   function registrar(tipo, dado) {
@@ -545,7 +864,7 @@
   }
   function config() { fechar(); irParaConfig(); setTimeout(() => { renderConfig(); scrollToCfg('sec-ia'); }, 80); }
 
-  window.Assistente = { abrir, fechar, dizer, enviar, ouvir, registrar, sugerir, set, config, renderConfig, cfg, TIPOS, desenharAvatar, executar: t => { abrir(); addMsg(t, 'eu'); executarTexto(t); } };
+  window.Assistente = { CATALOGO, buscarCatalogo, contagem, pedirRadio, listarCategorias, escolher, get escolha() { return st.escolha; }, abrir, fechar, dizer, enviar, ouvir, registrar, sugerir, set, config, renderConfig, cfg, TIPOS, desenharAvatar, executar: t => { abrir(); addMsg(t, 'eu'); executarTexto(t); } };
 
   function iniciar() { montarUI(); instalarGanchos(); renderConfig(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
