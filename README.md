@@ -2,7 +2,7 @@
 
 App de treino completo (PWA) — funciona no navegador, pode ser instalado no celular e roda offline.
 
-**Versão 4.1.0** · Desenvolvido por Marcos Roberto
+**Versão 5.0.0** · Desenvolvido por Marcos Roberto
 
 ---
 
@@ -16,6 +16,11 @@ App de treino completo (PWA) — funciona no navegador, pode ser instalado no ce
 | 🥗 **Dieta & Hidratação** | IMC, peso ideal, calorias (Mifflin-St Jeor), macros, guia alimentar por objetivo e contador de copos com tamanho configurável |
 | 📆 **Agenda & Estatísticas** | Calendário com treinos completos/parciais/dias de descanso, detalhes de cada dia, marcação manual, sequência atual, recorde, gráfico dos últimos 7 dias e totais do mês |
 | 🎵 **Player de Músicas** | Arquivos/pastas do aparelho, rádios online, equalizador, crossfade e mini-player; a música abaixa sozinha quando a voz fala |
+| 📈 **Cargas & Progressão** | Registro de kg × reps em cada série (toque ou voz: "fiz 10 com 40 quilos"), **sugestão automática de progressão** (dupla progressão: bateu o topo da faixa em todas as séries → sobe a carga), recordes com 1RM estimado e tela **Evolução** com gráfico por exercício e **volume semanal por músculo** |
+| 🧠 **Check-in de prontidão** | 10 segundos antes do treino (sono, energia, dor, estresse) — o app ajusta o treino do dia: dia forte, normal ou leve (menos séries e mais descanso). Coisa que quase nenhum app de academia faz |
+| 🔄 **Aparelho ocupado** | Um toque mostra exercícios substitutos que trabalham o mesmo músculo, com o equipamento que estiver livre |
+| 🧰 **Ferramentas** | Calculadora de anilhas (com desenho da barra), 1RM com tabela de % e séries de aquecimento automáticas |
+| 👤 **Conta Google & perfis** | Entrar com Google: dados salvos no **seu Google Drive** (pasta oculta do app) e sincronizados entre celular e PC. Vários perfis no mesmo aparelho (família, alunos) |
 | 🗣️ **Voz** | Narração motivacional (Google/nativa/bipe) com volume, velocidade e tom ajustáveis |
 
 ## 🤖 IAs integradas (v4) — grátis e sem chave de API
@@ -40,12 +45,32 @@ O app divide o trabalho entre **4 agentes** e vários provedores gratuitos:
 
 - **Segure o botão do assistente** em qualquer tela para falar; solte para enviar. Um toque rápido abre o painel.
 - "toca a rádio" → lista numerada → diga ou digite **"3"** · "rádio rock" · "próxima rádio" · "parar rádio"
-- "treino livre cardio" → abre e **inicia em 5 segundos** (diga "agora" ou "cancelar")
+- "treino livre cardio" → **só abre** — quem inicia é você (▶ ou "começar"). Para iniciar junto: "treino livre cardio **e já começa**" / "**em 5 segundos**"
+- **Clica em qualquer botão**: "clica em salvar", "aperta evolução", "ativa vibração" · "o que tem nesta tela" lista os botões numerados
+- **Preenche campos**: "digita 80 no peso", "meu peso é 82" · "rola para baixo" · "voltar"
+- "fiz 10 com 40 quilos" · "aparelho ocupado" · "anilhas para 80 quilos" · "evolução" · "check-in" · "entrar com Google" · "trocar perfil"
 - "começar em 10 segundos" · "descanso de 90 segundos" · "meta de 8 séries" · "pular descanso" · "+15"
 - "rotina de quarta" · "ajustes de alertas" · "como faz supino" · "bebi água" · "marmitas" · "foto do prato"
-- "trocar tema" / "tema aleatório" / "efeito de fundo" · "vira robô" · "seu nome agora é Luna"
+- "trocar tema" / "tema aleatório" / "efeito de fundo" · "vira robô / gato / alien / fantasma / halter / coração / olho" · "seu nome agora é Luna"
 - Não lembra o nome? Fale do seu jeito ("calendário de treino", "marmitinha") — ele entende ou mostra **opções parecidas numeradas**.
 - "o que posso falar" → todas as categorias de comandos
+
+## 🔐 Login com Google (configuração única)
+
+O login usa o Google Identity Services e guarda os dados no Google Drive de cada usuário (escopo `drive.appdata`, uma pasta oculta que só o app enxerga) — não precisa de servidor nem banco de dados.
+
+1. Acesse **https://console.cloud.google.com** → crie um projeto (ex.: *Marcodom GYM*).
+2. **APIs e serviços → Biblioteca** → ative a **Google Drive API**.
+3. **Tela de consentimento OAuth** → tipo *Externo* → preencha nome do app e e-mail → em *Escopos* adicione `.../auth/drive.appdata` → **Publicar app** (para qualquer pessoa poder entrar).
+4. **Credenciais → Criar credenciais → ID do cliente OAuth → Aplicativo da Web**.
+   Em **Origens JavaScript autorizadas** adicione:
+   - `https://marcodom3770.github.io`
+   - `https://SEU-APP.up.railway.app` (domínio do Railway)
+   - `http://localhost:8080` (para testes)
+5. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`) e cole em **`config.js`** → `googleClientId`. Faça commit — pronto.
+
+> O ID do cliente é público (não é senha), pode ir no repositório. Sem ele o app continua funcionando com perfis locais.
+> A IA Turbo (Puter) tem login próprio: logo após entrar com Google o app oferece ativá-la com um toque.
 
 ## 🎨 Temas
 
@@ -92,6 +117,9 @@ ia.js                   → hub de IAs e agentes
 assistente.js           → assistente com avatar, voz e ajuda proativa
 demos.js                → vídeos animados de execução dos exercícios
 nutri.js                → marmitas, macros por foto e diário alimentar
+treino-pro.js           → cargas, progressão, recordes, check-in, substitutos, ferramentas e evolução
+conta.js                → login Google, sincronização no Drive e perfis
+config.js               → configuração do administrador (ID do cliente Google)
 v4.css                  → estilos dos módulos v4
 sw.js                   → service worker (offline + avisos de atualização)
 manifest.json           → PWA (nome, ícones, atalhos)
@@ -100,4 +128,4 @@ server.js               → servidor estático para o Railway
 package.json            → script de inicialização (npm start)
 ```
 
-Os dados ficam salvos **no próprio aparelho** (localStorage). Use **Ajustes → Dados → Exportar** para fazer backup.
+Os dados ficam salvos **no próprio aparelho** (localStorage) e, com login Google, também no **seu Google Drive**. Use **Ajustes → Dados → Exportar** para fazer backup.

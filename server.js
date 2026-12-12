@@ -33,7 +33,7 @@ const TIPOS = {
 };
 const COMPRIMIVEIS = /^(text\/|application\/(json|manifest)|image\/svg)/;
 // Somente estes arquivos/pastas são servidos (nada de server.js, package.json, .git...)
-const PERMITIDOS = new Set(['index.html', 'manifest.json', 'sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'robots.txt', 'v4.css', 'ia.js', 'demos.js', 'nutri.js', 'assistente.js']);
+const PERMITIDOS = new Set(['index.html', 'manifest.json', 'sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'robots.txt', 'v4.css', 'ia.js', 'demos.js', 'nutri.js', 'assistente.js', 'treino-pro.js', 'conta.js', 'config.js']);
 
 const SEGURANCA = {
   'X-Content-Type-Options': 'nosniff',

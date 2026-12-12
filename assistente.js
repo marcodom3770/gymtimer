@@ -16,7 +16,13 @@
     { id: 'onda', nome: 'Onda sonora', emoji: '🔊' },
     { id: 'robo', nome: 'Robozinho', emoji: '🤖' },
     { id: 'nuvem', nome: 'Nuvem', emoji: '☁️' },
-    { id: 'energia', nome: 'Orbe de energia', emoji: '🔮' }
+    { id: 'energia', nome: 'Orbe de energia', emoji: '🔮' },
+    { id: 'halter', nome: 'Halterzinho', emoji: '🏋️' },
+    { id: 'gato', nome: 'Gatinho', emoji: '🐱' },
+    { id: 'alien', nome: 'Alien', emoji: '👽' },
+    { id: 'coracao', nome: 'Coração', emoji: '❤️' },
+    { id: 'olho', nome: 'Olho cibernético', emoji: '👁️' },
+    { id: 'fantasma', nome: 'Fantasminha', emoji: '👻' }
   ];
 
   const st = { escolha: null, contagem: null, ultimaFoiVoz: false, falando: false, amp: 0, ampAlvo: 0, aberto: false, ouvindo: false, historico: [], eventos: [], ultimaSugestao: 0, sugeridos: new Set(), telaDesde: Date.now(), tela: '', cliquesTela: 0, trocas: [] };
@@ -95,6 +101,86 @@
       ctx.ellipse(cx + olhando * R * .05, y0 + R * 0.2, R * (0.1 + amp * 0.06), R * (0.03 + amp * 0.13), 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = `rgba(${c2},.45)`;
       [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s * R * 0.46, y0 + R * 0.12, R * 0.08, R * 0.05, 0, 0, 6.283); ctx.fill(); });
+    } else if (tipo === 'halter') {
+      // mascote: haltere com rosto e braços que flexionam
+      const bob = Math.sin(t * 2.4) * S * 0.02, y = cy + bob;
+      const flex = 0.5 + 0.5 * Math.sin(t * 3) + amp * 0.5;
+      ctx.strokeStyle = `rgb(${c1})`; ctx.lineWidth = S * 0.035; ctx.lineCap = 'round';
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(cx + s * R * 0.35, y + R * 0.05); ctx.lineTo(cx + s * R * 0.62, y + R * 0.38); ctx.lineTo(cx + s * R * (0.62 - 0.1 * flex), y + R * (0.38 - 0.45 * flex)); ctx.stroke(); });
+      ctx.fillStyle = `rgb(${c2})`;
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.arc(cx + s * R * (0.6 - 0.1 * flex), y + R * (0.36 - 0.45 * flex), R * 0.09, 0, 6.283); ctx.fill(); });
+      ctx.shadowColor = `rgba(${c1},.7)`; ctx.shadowBlur = S * 0.08;
+      const g = ctx.createLinearGradient(0, y - R * .6, 0, y + R * .6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, `rgb(${c1})`);
+      ctx.fillStyle = g;
+      [-1, 1].forEach(s => { ctx.fillRect(cx + s * R * 0.62 - (s > 0 ? 0 : R * 0.26), y - R * 0.55, R * 0.26, R * 1.1); });
+      ctx.fillRect(cx - R * 0.42, y - R * 0.38, R * 0.84, R * 0.76);
+      ctx.shadowBlur = 0;
+      const piscar = (t % 3.3) < 0.12 ? 0.15 : 1;
+      ctx.fillStyle = '#111827';
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s * R * 0.17 + olhando * R * 0.04, y - R * 0.08, R * 0.06, R * 0.09 * piscar, 0, 0, 6.283); ctx.fill(); });
+      ctx.beginPath(); ctx.ellipse(cx, y + R * 0.17, R * (0.1 + amp * 0.05), R * (0.03 + amp * 0.1), 0, 0, Math.PI); ctx.fill();
+    } else if (tipo === 'gato') {
+      const bob = Math.sin(t * 1.8) * S * 0.015, y = cy + bob + S * 0.03;
+      ctx.shadowColor = `rgba(${c1},.7)`; ctx.shadowBlur = S * 0.1;
+      ctx.fillStyle = `rgb(${c1})`;
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(cx + s * R * 0.75, y - R * 0.2); ctx.lineTo(cx + s * R * 0.62, y - R * (0.95 + (s > 0 ? Math.max(0, Math.sin(t * 5)) * 0.08 : 0))); ctx.lineTo(cx + s * R * 0.2, y - R * 0.6); ctx.fill(); });
+      ctx.beginPath(); ctx.ellipse(cx, y, R * 0.8, R * 0.66, 0, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+      const piscar = (t % 4) < 0.14 ? 0.12 : 1;
+      ctx.fillStyle = '#0f172a';
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s * R * 0.3 + olhando * R * 0.04, y - R * 0.08, R * 0.1, R * 0.16 * piscar, 0, 0, 6.283); ctx.fill(); });
+      ctx.fillStyle = `rgb(${c2})`; ctx.beginPath(); ctx.moveTo(cx - R * 0.07, y + R * 0.12); ctx.lineTo(cx + R * 0.07, y + R * 0.12); ctx.lineTo(cx, y + R * 0.2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = S * 0.012;
+      ctx.beginPath(); ctx.ellipse(cx, y + R * (0.27 + amp * 0.05), R * (0.08 + amp * 0.05), R * (0.02 + amp * 0.1), 0, 0, 6.283); ctx.stroke();
+      ctx.strokeStyle = 'rgba(15,23,42,.6)';
+      [-1, 1].forEach(s => [0, 1].forEach(k => { ctx.beginPath(); ctx.moveTo(cx + s * R * 0.25, y + R * (0.18 + k * 0.08)); ctx.lineTo(cx + s * R * 0.7, y + R * (0.1 + k * 0.16)); ctx.stroke(); }));
+    } else if (tipo === 'alien') {
+      const bob = Math.sin(t * 1.5) * S * 0.02, y = cy + bob;
+      ctx.strokeStyle = `rgb(${c1})`; ctx.lineWidth = S * 0.02;
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.moveTo(cx + s * R * 0.25, y - R * 0.55); ctx.quadraticCurveTo(cx + s * R * 0.45, y - R * 0.95, cx + s * R * (0.5 + Math.sin(t * 3 + s) * 0.06), y - R * 1.0); ctx.stroke();
+        ctx.fillStyle = `rgb(${c2})`; ctx.beginPath(); ctx.arc(cx + s * R * (0.5 + Math.sin(t * 3 + s) * 0.06), y - R * 1.0, R * 0.08, 0, 6.283); ctx.fill(); });
+      ctx.shadowColor = `rgba(${c1},.8)`; ctx.shadowBlur = S * 0.12; ctx.fillStyle = `rgb(${c1})`;
+      ctx.beginPath(); ctx.moveTo(cx, y + R * 0.75); ctx.bezierCurveTo(cx - R * 0.95, y + R * 0.3, cx - R * 0.85, y - R * 0.75, cx, y - R * 0.7); ctx.bezierCurveTo(cx + R * 0.85, y - R * 0.75, cx + R * 0.95, y + R * 0.3, cx, y + R * 0.75); ctx.fill(); ctx.shadowBlur = 0;
+      const piscar = (t % 5) < 0.14 ? 0.12 : 1;
+      ctx.fillStyle = '#05070d';
+      [-1, 1].forEach(s => { ctx.save(); ctx.translate(cx + s * R * 0.33 + olhando * R * 0.04, y - R * 0.05); ctx.rotate(s * 0.5); ctx.beginPath(); ctx.ellipse(0, 0, R * 0.24, R * 0.13 * piscar, 0, 0, 6.283); ctx.fill(); ctx.restore(); });
+      ctx.beginPath(); ctx.ellipse(cx, y + R * 0.38, R * (0.06 + amp * 0.04), R * (0.015 + amp * 0.07), 0, 0, 6.283); ctx.fill();
+    } else if (tipo === 'coracao') {
+      const pulso = 1 + 0.06 * Math.pow(Math.max(0, Math.sin(t * 6.2)), 8) + amp * 0.12;
+      ctx.save(); ctx.translate(cx, cy + S * 0.04); ctx.scale(pulso, pulso);
+      ctx.shadowColor = `rgba(${c2},.8)`; ctx.shadowBlur = S * 0.14;
+      const g = ctx.createRadialGradient(-R * .2, -R * .3, R * .1, 0, 0, R); g.addColorStop(0, '#fff'); g.addColorStop(.35, `rgb(${c2})`); g.addColorStop(1, `rgb(${c1})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, R * 0.7);
+      ctx.bezierCurveTo(-R * 1.1, -R * 0.05, -R * 0.55, -R * 0.95, 0, -R * 0.35); ctx.bezierCurveTo(R * 0.55, -R * 0.95, R * 1.1, -R * 0.05, 0, R * 0.7); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = S * 0.018; ctx.beginPath();
+      for (let i = 0; i <= 40; i++) { const x = cx - R * 0.6 + i / 40 * R * 1.2, f = (i / 40 + t * 0.8) % 1; const yv = f > .45 && f < .5 ? -R * 0.35 * (1 + amp) : f >= .5 && f < .55 ? R * 0.2 : 0; i ? ctx.lineTo(x, cy + S * 0.02 + yv) : ctx.moveTo(x, cy + S * 0.02 + yv); }
+      ctx.stroke();
+    } else if (tipo === 'olho') {
+      ctx.strokeStyle = `rgba(${c1},.6)`; ctx.lineWidth = S * 0.02;
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * 0.4; ctx.beginPath(); ctx.arc(cx, cy, R * 0.95, a, a + 0.3); ctx.stroke(); }
+      const piscar = (t % 4.5) < 0.16 ? 0.1 : 1;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.8, R * 0.5 * piscar, 0, 0, 6.283); ctx.clip();
+      ctx.fillStyle = '#e8f1ff'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const ox = cx + Math.sin(t * 0.8) * R * 0.25, oy = cy + Math.cos(t * 1.1) * R * 0.08;
+      const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R * 0.38); g.addColorStop(0, `rgb(${c2})`); g.addColorStop(1, `rgb(${c1})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, R * 0.36, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(ox, oy, R * (0.13 + amp * 0.1), 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ox - R * 0.1, oy - R * 0.1, R * 0.05, 0, 6.283); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = `rgb(${c1})`; ctx.lineWidth = S * 0.025; ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.8, R * 0.5 * piscar, 0, 0, 6.283); ctx.stroke();
+    } else if (tipo === 'fantasma') {
+      const bob = Math.sin(t * 1.7) * S * 0.035, y = cy + bob;
+      ctx.shadowColor = `rgba(${c1},.8)`; ctx.shadowBlur = S * 0.14;
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.moveTo(cx - R * 0.65, y + R * 0.6); ctx.lineTo(cx - R * 0.65, y - R * 0.1);
+      ctx.arc(cx, y - R * 0.1, R * 0.65, Math.PI, 0);
+      ctx.lineTo(cx + R * 0.65, y + R * 0.6);
+      for (let i = 0; i < 4; i++) { const x0 = cx + R * 0.65 - (i + 1) * R * 0.325; ctx.quadraticCurveTo(x0 + R * 0.16, y + R * (0.85 + Math.sin(t * 4 + i) * 0.1), x0, y + R * 0.6); }
+      ctx.fill(); ctx.shadowBlur = 0;
+      const piscar = (t % 3.8) < 0.14 ? 0.12 : 1;
+      ctx.fillStyle = `rgb(${c1})`;
+      [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(cx + s * R * 0.24 + olhando * R * 0.05, y - R * 0.12, R * 0.09, R * 0.13 * piscar, 0, 0, 6.283); ctx.fill(); });
+      ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.ellipse(cx, y + R * 0.18, R * (0.07 + amp * 0.05), R * (0.05 + amp * 0.11), 0, 0, 6.283); ctx.fill();
     } else { // robo
       const bob = Math.sin(t * 2) * S * 0.015;
       const w = R * 1.55, h = R * 1.3, x = cx - w / 2, y = cy - h / 2 + S * 0.06 + bob;
@@ -308,12 +394,15 @@
 
   function chipsContexto() {
     const tela = telaAtual();
-    if (tela === 'screen-timer') return [['🎬 Como faz este exercício?', 'como faz'], ['⏭ Pular descanso', 'pular descanso'], ['+15s', 'mais 15 segundos'], ['⏸ Pausar', 'pausar']];
+    if (tela === 'screen-evolucao') return [['📈 Volume da semana', 'rolar para cima'], ['🧰 Ferramentas', 'calculadora de anilhas'], ['🏠 Início', 'tela inicial']];
+    if (tela === 'screen-ferramentas') return [['🏋️ Anilhas', 'clicar anilhas'], ['💯 1RM', 'clicar 1rm'], ['🔥 Aquecer', 'clicar aquecer']];
+    if (tela === 'screen-timer') return [['▶ Começar', 'comecar'], ['🔄 Aparelho ocupado', 'aparelho ocupado'], ['🎬 Como faz?', 'como faz'], ['⏭ Pular descanso', 'pular descanso'], ['+15s', 'mais 15 segundos']];
+    if (tela === 'screen-timer-OLD') return [['🎬 Como faz este exercício?', 'como faz'], ['⏭ Pular descanso', 'pular descanso'], ['+15s', 'mais 15 segundos'], ['⏸ Pausar', 'pausar']];
     if (tela === 'screen-pt-treino') return [['🎬 Como faz?', 'como faz'], ['✔ Série feita', () => ptSerieFeita()], ['⏭ Próximo', () => ptProximoExercicio()]];
     if (tela === 'screen-personal') return [['📷 Usar fotos dos equipamentos', 'fotos equipamentos'], ['🤖 Criar meu treino', () => gerarTreinoIA()], ['❓ Qual divisão escolher?', 'qual divisao de treino escolher para mim?']];
     if (tela === 'screen-nutri') return [['🍱 Montar marmitas', 'marmitas'], ['📸 Foto do prato', 'analisar prato'], ['📒 Meu diário', 'diario']];
     if (tela === 'screen-dieta') return [['🍱 Marmitas', 'marmitas'], ['📸 Macros do prato', 'analisar prato'], ['💧 Bebi água', 'bebi agua']];
-    return [['▶ Treino de hoje', 'iniciar treino de hoje'], ['⚡ Treino livre', 'treino livre'], ['🍱 Marmitas', 'marmitas'], ['📸 Macros do prato', 'analisar prato'], ['🤖 Criar treino', 'criar treino'], ['🎨 Trocar tema', 'temas']];
+    return [['▶ Treino de hoje', 'iniciar treino de hoje'], ['📋 O que tem nesta tela?', 'o que tem nesta tela'], ['📈 Evolução', 'evolucao'], ['⚡ Treino livre', 'treino livre'], ['🍱 Marmitas', 'marmitas'], ['📸 Macros do prato', 'analisar prato'], ['🤖 Criar treino', 'criar treino'], ['🎨 Trocar tema', 'temas']];
   }
 
   // ── ENTENDIMENTO LOCAL (instantâneo, offline) ──────────────────────
@@ -344,6 +433,7 @@
       if (tem('pular', 'acabei', 'terminei o descanso')) return () => { pularDescanso(); return 'Descanso encerrado. Bora para a próxima série!'; };
       if (tem('mais 15', '+15', 'aumenta', 'mais tempo')) return () => { ajustarDescanso(15); return 'Adicionei 15 segundos ao descanso.'; };
       if (tem('menos 15', '-15', 'diminui', 'menos tempo')) return () => { ajustarDescanso(-15); return 'Tirei 15 segundos do descanso.'; };
+      if (/^(comecar|comeca|iniciar|inicia|vai|bora|play|start|comecar agora|inicia agora|ja)$/.test(t) && !timerRodando) return () => { togglePlayPause(); return 'Começou! Bom treino.'; };
       if (tem('pausa', 'pausar', 'continua', 'continuar', 'iniciar descanso', 'comecar descanso', 'play')) return () => { togglePlayPause(); return timerRodando ? 'Descanso iniciado.' : 'Pausado.'; };
     }
     if (tem('treino de hoje', 'treino do dia', 'iniciar treino', 'comecar treino', 'bora treinar', 'vamos treinar')) return () => CMD('Iniciar treino de hoje') || 'Iniciando o treino de hoje. Foco total!';
@@ -508,6 +598,100 @@
     if (!silencioso) { esconderBolha(); dizer('Contagem cancelada.'); }
     return true;
   }
+
+  // Só inicia o cronômetro quando o usuário pede explicitamente
+  function querIniciar(t) {
+    return /\b(e )?(ja )?(comeca|comecar|inicia|iniciar|start|play)\b.*\b(agora|ja|segundo|minuto)|\be (ja )?(comeca|comecar|inicia|iniciar)\b|\bja (comeca|inicia|comecando|iniciando)\b|\b(comeca|inicia)(r)? agora\b|\bem \d+ ?(s|seg|segundos?|minutos?)\b|\bdaqui (a )?\w+ (segundos?|minutos?)\b/.test(t);
+  }
+  function iniciarPedido(t) {
+    const segs = lerSegundos(t);
+    if (segs) contagem('Iniciando', segs, iniciarCronometro);
+    else if (/\b(agora|ja)\b/.test(t)) iniciarCronometro();
+    else contagem('Iniciando', 5, iniciarCronometro);
+  }
+
+  // ── CONTROLE DA TELA: clicar em qualquer botão, preencher campos, rolar ──
+  function visivel(el) {
+    if (!el || el.disabled) return false;
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false;
+    return !!(el.offsetParent || cs.position === 'fixed');
+  }
+  function raizAtual() {
+    const modais = [...document.querySelectorAll('.modal-overlay.active')].filter(m => m.id !== 'modal-confirmar' || true);
+    return modais[modais.length - 1] || document.querySelector('.screen.active') || document.body;
+  }
+  function rotuloDe(el) {
+    let t = el.getAttribute('aria-label') || el.getAttribute('title') || '';
+    if (!t && el.classList.contains('toggle-switch')) { const l = el.closest('.toggle-row'); t = l ? (l.querySelector('.toggle-label') || {}).textContent : ''; }
+    if (!t) t = (el.innerText || el.value || '').replace(/\s+/g, ' ').trim();
+    if (!t && el.tagName === 'SELECT') { const l = el.previousElementSibling; t = l ? l.textContent : ''; }
+    return String(t || '').slice(0, 70);
+  }
+  const SEL_CLICK = 'button, [role=button], [role=switch], a[href], .chip, .tema-card, .agenda-dia, .copo-item, .radio-item, .muz-item, label.transfer-item, .ev-item, .tp-sub, .as-opcoes li, .hoje-stat';
+  function clicaveis() {
+    return [...raizAtual().querySelectorAll(SEL_CLICK)]
+      .filter(el => visivel(el) && !el.closest('#assist-painel,#assist-bolha,#assist-fab'))
+      .map(el => ({ el, txt: rotuloDe(el) })).filter(x => x.txt && x.txt.length > 0);
+  }
+  function destacarEClicar(el, rot) {
+    // fecha o painel para o usuário ver o que está sendo clicado
+    if (st.aberto) { fechar(); mostrarBolha('👆 ' + (rot || rotuloDe(el)), [['💬 Continuar', () => abrir()]]); }
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    el.classList.add('as-alvo');
+    setTimeout(() => { el.classList.remove('as-alvo'); el.click(); if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.focus(); }, 450);
+  }
+  function clicarEm(alvo, auto) {
+    const lista = clicaveis();
+    if (!lista.length) return 'Não encontrei botões nesta tela.';
+    const a = nrm(alvo);
+    const notas = lista.map(x => { const tx = nrm(x.txt); let s = parecido(a, x.txt); if (tx === a) s = 1; else if (tx.includes(a) && a.length > 2) s = Math.max(s, .8);
+      else { const pal = tx.split(/\s+/), qs = a.split(/\s+/).filter(w => w.length >= 4); if (qs.length && qs.every(q => pal.some(w => w.startsWith(q.slice(0, 4))))) s = Math.max(s, Math.min(.9, s + .25)); } const n = lerNumero(a); if (n && tx === String(n)) s = 1; return Object.assign({ s }, x); }).sort((p, q) => q.s - p.s);
+    if (notas[0].s >= (auto ? .8 : .62) && (!notas[1] || notas[0].s - notas[1].s > .06 || notas[0].s === 1)) { destacarEClicar(notas[0].el, notas[0].txt); return ''; }
+    if (auto) return null;
+    const boas = notas.filter(x => x.s >= .3).slice(0, 7);
+    if (boas.length) { oferecerOpcoes(`Qual destes botões?`, boas.map(x => ({ rot: x.txt, fn: () => { destacarEClicar(x.el); return ''; } }))); return ''; }
+    return `Não achei "${alvo}" nesta tela. Diga "o que tem nesta tela" para ver as opções.`;
+  }
+  function listarTela() {
+    const lista = clicaveis();
+    const vistos = new Set();
+    const unicos = lista.filter(x => { const k = nrm(x.txt); if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(0, 25);
+    if (!unicos.length) return 'Não encontrei botões nesta tela.';
+    oferecerOpcoes(`Nesta tela tem ${unicos.length} opções. Qual você quer?`, unicos.map(x => ({ rot: x.txt, fn: () => { destacarEClicar(x.el); return ''; } })), { falarAte: 6 });
+    return '';
+  }
+  function rotuloCampo(el) {
+    const partes = [el.getAttribute('aria-label'), el.placeholder, el.id && el.id.replace(/[-_]/g, ' '), el.name];
+    if (el.labels && el.labels[0]) partes.push(el.labels[0].innerText);
+    const ant = el.closest('label'); if (ant) partes.push(ant.innerText);
+    let p = el.previousElementSibling; for (let i = 0; i < 2 && p; i++, p = p.previousElementSibling) partes.push(p.innerText);
+    return partes.filter(Boolean).join(' ').slice(0, 120);
+  }
+  function preencher(valor, campo) {
+    const campos = [...raizAtual().querySelectorAll('input:not([type=hidden]):not([type=file]):not([type=range]):not([type=color]), textarea, select')].filter(el => visivel(el) && !el.closest('#assist-painel'));
+    if (!campos.length) return 'Não há campos para preencher nesta tela.';
+    let el = null;
+    if (campo) { const notas = campos.map(c => ({ c, s: parecido(campo, rotuloCampo(c)) })).sort((a, b) => b.s - a.s); if (notas[0].s >= .3) el = notas[0].c; }
+    else el = document.activeElement && campos.includes(document.activeElement) ? document.activeElement : (campos.length === 1 ? campos[0] : null);
+    if (!el) { oferecerOpcoes('Em qual campo?', campos.slice(0, 10).map(c => ({ rot: rotuloCampo(c).split(' ').slice(0, 5).join(' ') || 'campo', fn: () => preencher(valor, rotuloCampo(c)) }))); return ''; }
+    if (el.tagName === 'SELECT') {
+      const ops = [...el.options].map(o => ({ o, s: parecido(valor, o.text) })).sort((a, b) => b.s - a.s);
+      if (!ops.length || ops[0].s < .3) return `Não encontrei "${valor}" nas opções.`;
+      el.value = ops[0].o.value;
+    } else el.value = el.type === 'number' ? String(valor).replace(',', '.').replace(/[^\d.]/g, '') : valor;
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+    el.classList.add('as-alvo'); setTimeout(() => el.classList.remove('as-alvo'), 900);
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    return `✍ Preenchi ${(rotuloCampo(el).split(' ').slice(0, 3).join(' ') || 'o campo').toLowerCase()} com ${el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : el.value}.`;
+  }
+  function rolar(dir) {
+    const raiz = raizAtual();
+    const alvo = raiz.querySelector('.config-scroll') || raiz;
+    alvo.scrollBy({ top: (dir === 'cima' ? -1 : 1) * window.innerHeight * 0.6, behavior: 'smooth' });
+    return '';
+  }
+
   // Inicia o descanso/treino do cronômetro (se ainda não estiver rodando)
   const iniciarCronometro = () => { if (telaAtual() === 'screen-timer' && !timerRodando) togglePlayPause(); };
 
@@ -541,10 +725,10 @@
   const abrirSecao = id => { irParaConfig(); setTimeout(() => scrollToCfg(id), 120); };
   const CATALOGO = [
     // TREINO
-    { g: 'Treino', rot: 'Iniciar treino de hoje', frases: ['iniciar treino de hoje', 'treino do dia', 'bora treinar', 'comecar treino', 'vamos treinar'], fn: () => { iniciarTreinoDeHoje(); if (telaAtual() === 'screen-timer') setTimeout(() => contagem('Começando o primeiro descanso', 5, iniciarCronometro), 900); return ''; } },
-    { g: 'Treino', rot: 'Treino livre de musculação', frases: ['treino livre musculacao', 'musculacao livre', 'modo musculacao'], fn: () => { selecionarModo('musculacao'); setTimeout(() => contagem('Iniciando o treino', 5, iniciarCronometro), 900); return ''; } },
-    { g: 'Treino', rot: 'Treino livre de cardio', frases: ['treino livre cardio', 'cardio livre', 'modo cardio', 'fazer cardio'], fn: () => { selecionarModo('cardio'); setTimeout(() => contagem('Iniciando o cardio', 5, iniciarCronometro), 900); return ''; } },
-    { g: 'Treino', rot: 'Treino livre HIIT', frases: ['treino livre hiit', 'hiit livre', 'modo hiit', 'fazer hiit', 'treino intervalado'], fn: () => { selecionarModo('hiit'); setTimeout(() => contagem('Iniciando o HIIT', 5, iniciarCronometro), 900); return ''; } },
+    { g: 'Treino', rot: 'Iniciar treino de hoje', frases: ['iniciar treino de hoje', 'treino do dia', 'bora treinar', 'comecar treino', 'vamos treinar'], fn: () => { iniciarTreinoDeHoje(); return telaAtual() === 'screen-timer' ? 'Treino aberto. Quando estiver pronto, toque em ▶ ou diga "começar".' : ''; } },
+    { g: 'Treino', rot: 'Treino livre de musculação', frases: ['treino livre musculacao', 'musculacao livre', 'modo musculacao'], fn: () => { selecionarModo('musculacao'); return 'Pronto. Toque em ▶ ou diga "começar" quando quiser.'; } },
+    { g: 'Treino', rot: 'Treino livre de cardio', frases: ['treino livre cardio', 'cardio livre', 'modo cardio', 'fazer cardio'], fn: () => { selecionarModo('cardio'); return 'Pronto. Toque em ▶ ou diga "começar" quando quiser.'; } },
+    { g: 'Treino', rot: 'Treino livre HIIT', frases: ['treino livre hiit', 'hiit livre', 'modo hiit', 'fazer hiit', 'treino intervalado'], fn: () => { selecionarModo('hiit'); return 'Pronto. Toque em ▶ ou diga "começar" quando quiser.'; } },
     { g: 'Treino', rot: 'Escolher tipo de treino livre', frases: ['treino livre', 'tipo de treino'], fn: () => { oferecerOpcoes('Qual treino livre?', [{ rot: 'Musculação', fn: () => CMD('Treino livre de musculação') }, { rot: 'Cardio', fn: () => CMD('Treino livre de cardio') }, { rot: 'HIIT', fn: () => CMD('Treino livre HIIT') }]); return ''; } },
     { g: 'Treino', rot: 'Rotina semanal', frases: ['rotina semanal', 'minha rotina', 'treinos da semana', 'semana'], fn: () => { abrirSemana(); return 'Abri sua rotina semanal.'; } },
     { g: 'Treino', rot: 'Personal IA (criar treino)', frases: ['personal ia', 'criar treino', 'montar treino', 'novo plano de treino', 'personal trainer'], fn: () => { abrirPersonalIA(); return 'Abri o Personal IA.'; } },
@@ -577,13 +761,26 @@
     { g: 'App', rot: 'Trocar tema', frases: ['trocar tema', 'temas', 'mudar tema', 'aparencia'], fn: () => { oferecerOpcoes('Qual tema?', TEMA.PRESETS.map(p => ({ rot: p.nome, extra: p.emoji, fn: () => { temaEscolherPreset(p.id); return 'Tema ' + p.nome + ' aplicado!'; } })), { falarAte: 8 }); return ''; } },
     { g: 'App', rot: 'Tema aleatório', frases: ['tema aleatorio', 'surpreenda', 'outro tema', 'proximo tema'], fn: () => { const p = aleatorio(TEMA.PRESETS); temaEscolherPreset(p.id); return 'Tema ' + p.nome + '!'; } },
     { g: 'App', rot: 'Trocar efeito de fundo', frases: ['efeito de fundo', 'trocar efeito', 'animacao de fundo'], fn: () => { oferecerOpcoes('Qual efeito de fundo?', TEMA.EFEITOS.map(e => ({ rot: e.nome, fn: () => { temaSet('efeito', e.id); return 'Efeito ' + e.nome + ' ativado.'; } }))); return ''; } },
-    { g: 'App', rot: 'Trocar aparência do assistente', frases: ['trocar avatar', 'aparencia do assistente', 'mudar assistente', 'virar robo', 'virar nuvem'], fn: () => { oferecerOpcoes('Como você quer que eu fique?', TIPOS.map(x => ({ rot: x.nome, fn: () => { set('tipo', x.id); return 'Pronto, agora sou ' + x.nome.toLowerCase() + '!'; } }))); return ''; } },
+    { g: 'App', rot: 'Trocar aparência do assistente', frases: ['trocar avatar', 'aparencia do assistente', 'mudar assistente', 'virar robo', 'virar nuvem', 'outros bonecos', 'trocar boneco', 'personagem'], fn: () => { oferecerOpcoes('Como você quer que eu fique?', TIPOS.map(x => ({ rot: x.nome, fn: () => { set('tipo', x.id); return 'Pronto, agora sou ' + x.nome.toLowerCase() + '!'; } }))); return ''; } },
     { g: 'App', rot: 'Ajustes', frases: ['ajustes', 'configuracoes', 'config'], fn: () => { oferecerOpcoes('Qual parte dos ajustes?', SECOES.filter((s, i, a) => a.findIndex(x => x[1] === s[1]) === i).map(([n, id]) => ({ rot: n.charAt(0).toUpperCase() + n.slice(1), fn: () => { abrirSecao(id); return ''; } }))); return ''; } },
     { g: 'App', rot: 'Configurar voz', frases: ['configurar voz', 'voz do app', 'velocidade da voz'], fn: () => { irParaVozConfig(); return 'Abri a configuração de voz.'; } },
     { g: 'App', rot: 'Exportar backup', frases: ['exportar backup', 'fazer backup', 'salvar meus dados'], fn: () => { exportarBackup(); return 'Backup exportado para seus downloads.'; } },
     { g: 'App', rot: 'Tela cheia', frases: ['tela cheia', 'fullscreen', 'ampliar tela'], fn: () => { toggleFullscreen(); return ''; } },
     { g: 'App', rot: 'Tela inicial', frases: ['inicio', 'tela inicial', 'home', 'menu principal'], fn: () => { irPara('screen-home'); return ''; } },
     { g: 'App', rot: 'Conectar IA Turbo (fotos)', frases: ['conectar ia', 'ia turbo', 'puter'], fn: () => { iaConectarTurbo(); return 'Abrindo o login da IA Turbo.'; } },
+    { g: 'Treino', rot: 'Evolução e recordes', frases: ['evolucao', 'meus recordes', 'minhas cargas', 'progresso das cargas', 'volume semanal'], fn: () => { TreinoPro.abrirEvolucao(); return ''; } },
+    { g: 'Treino', rot: 'Check-in de prontidão', frases: ['check in', 'como estou hoje', 'prontidao', 'avaliar meu dia'], fn: () => { TreinoPro.abrirCheckin(); return ''; } },
+    { g: 'Treino', rot: 'Aparelho ocupado (trocar exercício)', frases: ['aparelho ocupado', 'trocar exercicio', 'substituir exercicio', 'maquina ocupada'], fn: () => { TreinoPro.ocupado(); return ''; } },
+    { g: 'Ferramentas', rot: 'Calculadora de anilhas', frases: ['calculadora de anilhas', 'anilhas', 'montar a barra', 'quantas anilhas'], fn: () => { TreinoPro.abrirFerramentas('anilhas'); return ''; } },
+    { g: 'Ferramentas', rot: 'Calcular 1RM (carga máxima)', frases: ['1rm', 'uma repeticao maxima', 'carga maxima', 'calcular maximo'], fn: () => { TreinoPro.abrirFerramentas('1rm'); return ''; } },
+    { g: 'Ferramentas', rot: 'Séries de aquecimento', frases: ['aquecimento', 'series de aquecimento', 'como aquecer'], fn: () => { TreinoPro.abrirFerramentas('aquecimento'); return ''; } },
+    { g: 'Tela', rot: 'O que tem nesta tela', frases: ['o que tem nesta tela', 'quais botoes', 'ler a tela'], fn: () => listarTela() },
+    { g: 'Tela', rot: 'Rolar para baixo', frases: ['rolar para baixo', 'descer a tela'], fn: () => rolar('baixo') },
+    { g: 'Tela', rot: 'Rolar para cima', frases: ['rolar para cima', 'subir a tela'], fn: () => rolar('cima') },
+    { g: 'Conta', rot: 'Conta e perfis', frases: ['conta', 'minha conta', 'perfis', 'perfil', 'usuarios'], fn: () => { irParaConfig(); setTimeout(() => scrollToCfg('sec-conta'), 250); return ''; } },
+    { g: 'Conta', rot: 'Entrar com Google', frases: ['entrar com google', 'login google', 'fazer login', 'logar com google'], fn: () => { Conta.entrar(); return ''; } },
+    { g: 'Conta', rot: 'Sincronizar meus dados', frases: ['sincronizar', 'salvar na nuvem', 'atualizar nuvem'], fn: () => { Conta.sincronizar(); return ''; } },
+    { g: 'Conta', rot: 'Trocar de perfil', frases: ['trocar perfil', 'outro usuario', 'mudar de usuario', 'perfis'], fn: () => { const ps = Conta.perfis(); oferecerOpcoes('Qual perfil?', ps.map(p => ({ rot: p.nome + (p.email ? ' (' + p.email + ')' : ''), fn: () => { Conta.trocar(p.id); return ''; } }))); return ''; } },
     { g: 'Info', rot: 'Que horas são', frases: ['que horas sao', 'hora agora', 'horas'], fn: () => { const d = new Date(); return `Agora são ${d.getHours()} horas e ${d.getMinutes()} minutos.`; } },
     { g: 'Info', rot: 'Minha sequência de treinos', frases: ['minha sequencia', 'streak', 'quantos dias seguidos', 'quantos treinos'], fn: () => intencaoLocal('sequencia')() },
     { g: 'Info', rot: 'O que você sabe fazer', frases: ['o que voce faz', 'ajuda', 'comandos', 'o que posso falar', 'opcoes'], fn: () => { listarCategorias(); return ''; } }
@@ -612,7 +809,9 @@
     if (m && !/^(anterior|proxima|parar|desliga)/.test(m[1])) return () => pedirRadio(m[1] || '');
     // treino livre com tipo + contagem
     m = t.match(/(?:treino )?livre (?:de )?(musculacao|cardio|hiit)|^(?:quero |vamos |bora )?(?:fazer |treinar )?(cardio|hiit|musculacao)$/);
-    if (m) { const tipo = m[1] || m[2]; return () => CMD(tipo === 'cardio' ? 'Treino livre de cardio' : tipo === 'hiit' ? 'Treino livre HIIT' : 'Treino livre de musculação'); }
+    if (m) { const tipo = m[1] || m[2]; const iniciar = querIniciar(t); return () => { CMD(tipo === 'cardio' ? 'Treino livre de cardio' : tipo === 'hiit' ? 'Treino livre HIIT' : 'Treino livre de musculação'); if (iniciar) setTimeout(() => iniciarPedido(t), 900); return ''; }; }
+    // "treino de hoje e já começa" / "treino de hoje em 10 segundos"
+    if (/treino (de hoje|do dia)/.test(t) && querIniciar(t)) return () => { CMD('Iniciar treino de hoje'); setTimeout(() => iniciarPedido(t), 900); return ''; };
     // "começar/iniciar em 10 segundos", "daqui a 1 minuto inicia"
     const segs = lerSegundos(t);
     if (segs && /(comec|inici|start|play|descanso|treino|vai)/.test(t) && /(em|daqui|dentro)/.test(t)) return () => {
@@ -639,23 +838,48 @@
     // ajustes por seção
     m = t.match(/(?:ajustes?|configurac\w*|config)(?: de| do| da)? ?(\w+)?/);
     if (m && m[1]) { const sec = SECOES.find(([n]) => m[1].startsWith(n.slice(0, 4))); if (sec) return () => { abrirSecao(sec[1]); return 'Abri ' + sec[0] + '.'; }; }
+
+    // ── controle genérico da tela ──
+    if (/^(o que tem (nesta|na|aqui|nessa)( tela)?|quais (sao os )?(botoes|opcoes)( daqui| desta tela)?|ler a tela|le a tela|mostra os botoes|o que eu posso clicar)/.test(t)) return () => listarTela();
+    m = t.match(/^(?:clica|clicar|clique|aperta|apertar|aperte|toca em|tocar em|toque em|pressiona|pressione|seleciona|selecionar|selecione|marca|marcar|marque|escolhe|escolher|escolha|ativa|ativar|desativa|desativar|abre o botao|botao)\s+(?:no |na |em |o |a |os |as |botao |opcao |de )*(.+)$/);
+    if (m) return () => clicarEm(m[1]);
+    m = t.match(/^(?:digita|digite|escreve|escreva|preenche|preencha|coloca|coloque|poe|bota|insere|insira)\s+(.+?)\s+(?:no campo|na caixa|no|na|em)\s+(.+)$/);
+    if (m) return () => preencher(m[1], m[2]);
+    m = t.match(/^(?:meu |minha )?(peso|altura|idade|kcal|calorias|orcamento|carga|repeticoes|reps|nome do exercicio)\s+(?:e |eh |de |sao |igual a )?([\d.,]+|[a-z].*)$/);
+    if (m && telaAtual() !== 'screen-home') return () => preencher(m[2], m[1]);
+    m = t.match(/^(?:rola|rolar|role|desce|descer|desca|sobe|subir|suba)(?: a tela)?(?: para| pra)? ?(baixo|cima)?$/);
+    if (m) return () => rolar(m[1] || (/^(sobe|subir|suba)/.test(t) ? 'cima' : 'baixo'));
+    if (/^(voltar|volta|retornar|retorna|sair daqui|fechar|fecha)$/.test(t)) return () => {
+      const modal = [...document.querySelectorAll('.modal-overlay.active')].pop();
+      if (modal) { const b = [...modal.querySelectorAll('button')].find(x => /fechar|cancelar|voltar|✕|depois/i.test(rotuloDe(x))); if (b) b.click(); else modal.classList.remove('active'); return ''; }
+      const b = document.querySelector('.screen.active .btn-back'); if (b) b.click(); return '';
+    };
+    // ── registro de carga por voz: "fiz 10 com 40 quilos" ──
+    m = t.match(/(?:fiz|registra|registrar|anota|anotar|foram)\s+(\d+)\s*(?:reps?|repeticoes|vezes)?\s*(?:com|de|a)\s*([\d.,]+)\s*(?:kg|quilos?|kilos?)?/) || t.match(/([\d.,]+)\s*(?:kg|quilos?|kilos?)\s*(?:por|x|vezes|com)?\s*(\d+)\s*(?:reps?|repeticoes|vezes)/);
+    if (m && window.TreinoPro) { const a = parseFloat(String(m[1]).replace(',', '.')), b = parseFloat(String(m[2]).replace(',', '.')); const reps = /fiz|registra|anota|foram/.test(t) ? a : b, kg = /fiz|registra|anota|foram/.test(t) ? b : a;
+      return () => { if (!TreinoPro.registrar(kg, reps)) return ''; if (telaAtual() === 'screen-timer' && !timerRodando && contador < metaSeries) togglePlayPause(); return `Registrado: ${kg} quilos por ${reps} repetições.`; }; }
+    // ── ferramentas ──
+    m = t.match(/anilhas?(?: para| pra| de)? ([\d.,]+)/) || t.match(/montar (?:a )?barra (?:com |de )?([\d.,]+)/);
+    if (m && window.TreinoPro) return () => { TreinoPro.abrirFerramentas('anilhas', parseFloat(m[1].replace(',', '.'))); return ''; };
+    if (/(aparelho|maquina|banco|equipamento|barra)\b.*\b(ocupad)|trocar (de |o )?exercicio|substituir (o )?exercicio|esta ocupad/.test(t) && window.TreinoPro) return () => { TreinoPro.ocupado(); return ''; };
     // nome do assistente: "seu nome agora é Luna"
     m = t.match(/(?:seu nome (?:agora )?e|te chamar de|mudar (?:seu )?nome para|se chama(?:r)?) ([a-z]{2,14})/);
     if (m) return () => { const nome = m[1].charAt(0).toUpperCase() + m[1].slice(1); set('nome', nome); return `Pode me chamar de ${nome}!`; };
     // tipo de avatar direto
-    m = t.match(/(?:vira|virar|seja|fica|ficar|quero que voce seja)(?: um| uma)? (robo|robozinho|nuvem|onda|orbe|energia)/);
-    if (m) return () => { const id = /rob/.test(m[1]) ? 'robo' : m[1] === 'nuvem' ? 'nuvem' : /orbe|energia/.test(m[1]) ? 'energia' : 'onda'; set('tipo', id); return 'Pronto, mudei minha aparência!'; };
+    m = t.match(/(?:vira|virar|seja|fica|ficar|quero que voce seja|muda para|muda pra|troca para|troca pra)(?: o| a| um| uma)? (robo|robozinho|nuvem|onda|orbe|energia|halter|halterzinho|haltere|gato|gatinho|alien|et|extraterrestre|coracao|olho|fantasma|fantasminha)\b/);
+    if (m) return () => { const w = m[1]; const id = /rob/.test(w) ? 'robo' : w === 'nuvem' ? 'nuvem' : /orbe|energia/.test(w) ? 'energia' : /halter/.test(w) ? 'halter' : /gat/.test(w) ? 'gato' : /alien|^et$|extra/.test(w) ? 'alien' : w === 'coracao' ? 'coracao' : w === 'olho' ? 'olho' : /fantasm/.test(w) ? 'fantasma' : 'onda'; set('tipo', id); const x = TIPOS.find(k => k.id === id); return 'Pronto, agora sou ' + x.nome.toLowerCase() + '! ' + x.emoji; };
     return null;
   }
 
   // Executa uma ação e decide se fecha o painel (quando abriu outra tela/modal)
+  const estadoTela = () => telaAtual() + '|' + [...document.querySelectorAll('.modal-overlay.active')].map(m => m.id).join(',');
   function rodar(fn) {
-    const antes = telaAtual();
+    const antes = estadoTela();
     let r = '';
     try { r = fn(); } catch (e) { r = 'Não consegui fazer isso agora (' + e.message + ').'; }
     st.trocas = [];
     if (r === undefined || r === null) r = '';
-    const abriuAlgo = telaAtual() !== antes || document.querySelector('#modal-demo.active');
+    const abriuAlgo = estadoTela() !== antes || document.querySelector('#modal-demo.active');
     if (abriuAlgo && st.aberto && !st.escolha) {
       fechar();
       if (r) { addMsg(r, 'ia'); mostrarBolha(r, [['💬 Continuar', () => abrir()]]); if (cfg.voz && typeof falar === 'function') falar(r, ''); }
@@ -690,6 +914,8 @@
     // 4) catálogo com busca aproximada — se não lembrar o nome, mostra opções parecidas
     const res = buscarCatalogo(txt);
     if (res[0] && res[0].s >= .7 && (!res[1] || res[0].s - res[1].s > .05)) { rodar(res[0].c.fn); return; }
+    // 5) se bater com um botão visível na tela, clica nele
+    if (tokens(txt).length <= 5) { const r2 = clicarEm(txt, true); if (r2 !== null) { st.trocas = []; return; } }
     const sugestoes = res.filter(x => x.s >= .36).slice(0, 5);
     if (sugestoes.length && tokens(txt).length <= 5) {
       oferecerOpcoes(`Acho que você quer uma destas opções:`, sugestoes.map(x => ({ rot: x.c.rot, fn: x.c.fn })));

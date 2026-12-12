@@ -23,7 +23,7 @@
   <script>
     window.RV_LOADED = false;
     window.APP_NOME = 'Marcodom GYM';
-    window.APP_VERSAO = '4.1.0';
+    window.APP_VERSAO = '5.0.0';
   </script>
 
   <!-- ══════════════════════════════════════════════════════════════════
@@ -1779,12 +1779,16 @@
 
     <div class="btn-row">
       <button class="btn-sec yellow" onclick="irParaSelecao()" style="margin-top:0; font-size:clamp(15px,4.5vw,19px); padding:clamp(14px,4vw,18px) 18px; letter-spacing:3px;">⚡ TREINO LIVRE</button>
-      <button class="btn-sec" onclick="abrirPersonalIA()" style="margin-top:4px; font-size:14px; border-color:var(--pink); color:var(--pink); box-shadow:0 0 14px rgba(var(--pink-rgb),0.25);">🤖 PERSONAL TRAINER IA</button>
-      <button class="btn-sec green" onclick="abrirSemana()" style="margin-top:4px; font-size:14px;">📅 ROTINA SEMANAL</button>
-      <button class="btn-sec yellow" onclick="abrirDieta()" style="margin-top:4px; font-size:14px;">🥗 DIETA & HIDRATAÇÃO</button>
-      <button class="btn-sec green" onclick="Nutri.abrir('marmitas')" style="margin-top:4px; font-size:14px;">🍱 NUTRI IA · MARMITAS & MACROS</button>
-      <button class="btn-sec" onclick="abrirAgenda()" style="margin-top:4px; font-size:14px; border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 14px rgba(var(--cyan-rgb),0.2);">📆 AGENDA & ESTATÍSTICAS</button>
-      <button class="btn-sec" onclick="muzAbrirPlayer()" style="margin-top:4px; font-size:14px; border-color:var(--orange); color:var(--orange); box-shadow:0 0 14px rgba(var(--orange-rgb),0.2);">🎵 PLAYER DE MÚSICAS</button>
+      <div class="home-grid">
+        <button class="home-tile" style="--c:var(--pink)" onclick="abrirPersonalIA()"><span>🤖</span>PERSONAL IA</button>
+        <button class="home-tile" style="--c:var(--green)" onclick="abrirSemana()"><span>📅</span>ROTINA</button>
+        <button class="home-tile" style="--c:var(--yellow)" onclick="TreinoPro.abrirEvolucao()"><span>📈</span>EVOLUÇÃO</button>
+        <button class="home-tile" style="--c:var(--green)" onclick="Nutri.abrir('marmitas')"><span>🍱</span>NUTRI IA</button>
+        <button class="home-tile" style="--c:var(--yellow)" onclick="abrirDieta()"><span>🥗</span>DIETA & ÁGUA</button>
+        <button class="home-tile" style="--c:var(--cyan)" onclick="abrirAgenda()"><span>📆</span>AGENDA</button>
+        <button class="home-tile" style="--c:var(--orange)" onclick="TreinoPro.abrirFerramentas()"><span>🧰</span>FERRAMENTAS</button>
+        <button class="home-tile" style="--c:var(--orange)" onclick="muzAbrirPlayer()"><span>🎵</span>MÚSICAS</button>
+      </div>
 
       <div class="home-atalhos">
         <button class="btn-round sz-sm c-cyan"   onclick="irParaConfig()" aria-label="Configurações" title="Configurações">⚙️</button>
@@ -1864,6 +1868,7 @@
       <div class="corner-bl" style="border-color:var(--cyan)"></div>
 
       <nav class="cfg-nav" id="cfg-nav" aria-label="Seções das configurações">
+        <button data-sec="sec-conta" onclick="scrollToCfg('sec-conta')">👤 CONTA</button>
         <button data-sec="sec-aparencia" onclick="scrollToCfg('sec-aparencia')">🎨 TEMA</button>
         <button data-sec="sec-tempos" onclick="scrollToCfg('sec-tempos')">⏱ TEMPOS</button>
         <button data-sec="sec-metas" onclick="scrollToCfg('sec-metas')">🎯 METAS</button>
@@ -1877,6 +1882,12 @@
 
       <div class="glitch" data-text="AJUSTES" style="font-size:clamp(18px,5.2vw,26px);color:var(--cyan);margin-bottom:4px">AJUSTES</div>
       <div class="cfg-sub">// TUDO É SALVO AUTOMATICAMENTE <span id="cfg-salvo-chip" class="cfg-salvo-chip">✔ SALVO</span></div>
+
+      <!-- ═══════════════ CONTA E PERFIS ═══════════════ -->
+      <div class="cfg-section" id="sec-conta">
+        <div class="cfg-section-title" style="color:var(--green); border-color:var(--green)">👤 CONTA & PERFIS</div>
+        <div id="conta-cfg"></div>
+      </div>
 
       <!-- ═══════════════ APARÊNCIA / TEMAS ═══════════════ -->
       <div class="cfg-section" id="sec-aparencia">
@@ -2126,6 +2137,17 @@
           <button data-v="forte" onclick="cfgSet('vibForca','forte')">FORTE</button>
         </div>
 
+        <div class="toggle-row"><span class="toggle-label">CHECK-IN DE PRONTIDÃO ANTES DO TREINO</span>
+          <div class="toggle-switch" id="cfg-tp-checkin" onclick="TreinoPro.cfg.checkin=!TreinoPro.cfg.checkin;TreinoPro.salvarCfg();this.classList.toggle('on',TreinoPro.cfg.checkin);mostrarSalvo()" role="switch" tabindex="0"><div class="toggle-knob"></div></div></div>
+        <div class="toggle-row"><span class="toggle-label">REGISTRAR CARGA E REPETIÇÕES NO TREINO</span>
+          <div class="toggle-switch" id="cfg-tp-registrar" onclick="TreinoPro.cfg.registrar=!TreinoPro.cfg.registrar;TreinoPro.salvarCfg();this.classList.toggle('on',TreinoPro.cfg.registrar);TreinoPro.renderCard();mostrarSalvo()" role="switch" tabindex="0"><div class="toggle-knob"></div></div></div>
+        <div class="cfg-label">AUMENTO DE CARGA NA PROGRESSÃO</div>
+        <div class="seg" id="cfg-tp-passo">
+          <button data-v="1" onclick="TreinoPro.cfg.passo=1;TreinoPro.salvarCfg();marcarSeg('cfg-tp-passo','1')">1 KG</button>
+          <button data-v="2" onclick="TreinoPro.cfg.passo=2;TreinoPro.salvarCfg();marcarSeg('cfg-tp-passo','2')">2 KG</button>
+          <button data-v="2.5" onclick="TreinoPro.cfg.passo=2.5;TreinoPro.salvarCfg();marcarSeg('cfg-tp-passo','2.5')">2,5 KG</button>
+          <button data-v="5" onclick="TreinoPro.cfg.passo=5;TreinoPro.salvarCfg();marcarSeg('cfg-tp-passo','5')">5 KG</button>
+        </div>
         <div class="toggle-row"><span class="toggle-label">FALA DE AQUECIMENTO NO 1º DESCANSO</span>
           <div class="toggle-switch" id="cfg-aquecimento" onclick="cfgToggle('aquecimento')" role="switch" tabindex="0"><div class="toggle-knob"></div></div></div>
         <div class="toggle-row"><span class="toggle-label">FALAS MOTIVACIONAIS ENTRE SÉRIES</span>
@@ -3100,6 +3122,7 @@ document.addEventListener('fullscreenchange', () => {
 function iniciarBoot() {
 
   desbloquearAudio();
+  if (window.Conta) Conta.aoIniciar();
   // Lê o nome digitado na tela de boot e salva, se preenchido
   const nomeBootInput = document.getElementById('input-nome-boot');
   if (nomeBootInput && nomeBootInput.value.trim()) {
@@ -5789,7 +5812,7 @@ async function importarPlanoParaRotina() {
   }
   alvo.forEach(({ chave, dia }) => {
     planejamentoSemanal[chave] = dia.exercicios.map(ex => {
-      const item = { nome: ex.nome, series: parseInt(ex.series) || 3 };
+      const item = { nome: ex.nome, series: parseInt(ex.series) || 3, reps: String(ex.reps || '') };
       const d = ptParseDescanso(ex.descanso);
       if (d >= 5) item.descanso = Math.min(600, d);
       return item;
@@ -7734,6 +7757,12 @@ function sincronizarConfigUI() {
   const al = document.getElementById('cfg-alerta'); if (al) al.value = String(alertaSegundos);
   const as = document.getElementById('cfg-autostart'); if (as) as.value = String(autoStartSeg);
   document.querySelectorAll('.app-versao, #cfg-versao').forEach(e => e.textContent = window.APP_VERSAO);
+  if (window.TreinoPro) {
+    const c1 = document.getElementById('cfg-tp-checkin'); if (c1) c1.classList.toggle('on', !!TreinoPro.cfg.checkin);
+    const c2 = document.getElementById('cfg-tp-registrar'); if (c2) c2.classList.toggle('on', !!TreinoPro.cfg.registrar);
+    marcarSeg('cfg-tp-passo', String(TreinoPro.cfg.passo));
+  }
+  if (window.Conta) Conta.renderConta();
   atualizarInfoDados();
 }
 // Toggles acessíveis pelo teclado (Enter/Espaço)
@@ -8191,9 +8220,12 @@ atualizarPainelHoje();
 
 <!-- PWA: Registro do Service Worker -->
 <!-- v4: hub de IAs, vídeos de execução, Nutri IA e assistente -->
+<script src="config.js"></script>
+<script src="conta.js"></script>
 <script src="ia.js"></script>
 <script src="demos.js"></script>
 <script src="nutri.js"></script>
+<script src="treino-pro.js"></script>
 <script src="assistente.js"></script>
 
 <script>
