@@ -2,7 +2,7 @@
 
 App de treino completo (PWA) — funciona no navegador, pode ser instalado no celular e roda offline.
 
-**Versão 5.0.0** · Desenvolvido por Marcos Roberto
+**Versão 5.1.0** · Desenvolvido por Marcos Roberto
 
 ---
 
@@ -53,6 +53,7 @@ O app divide o trabalho entre **4 agentes** e vários provedores gratuitos:
 - "rotina de quarta" · "ajustes de alertas" · "como faz supino" · "bebi água" · "marmitas" · "foto do prato"
 - "trocar tema" / "tema aleatório" / "efeito de fundo" · "vira robô / gato / alien / fantasma / halter / coração / olho" · "seu nome agora é Luna"
 - Não lembra o nome? Fale do seu jeito ("calendário de treino", "marmitinha") — ele entende ou mostra **opções parecidas numeradas**.
+- **Assistente responde e faz de tudo**: "que horas são" · "que dia é hoje" · "previsão do tempo" / "previsão em Recife" / "vai chover?" · "me motiva" / "frase do dia" (sempre uma diferente) · "meu resumo do dia" (bom dia profissional com data, treino e motivação) · pergunte qualquer coisa (IA responde) ou peça qualquer ação do app por voz/texto
 - "o que posso falar" → todas as categorias de comandos
 
 ## 🔐 Login com Google (configuração única)

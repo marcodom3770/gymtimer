@@ -402,7 +402,7 @@
     if (tela === 'screen-personal') return [['📷 Usar fotos dos equipamentos', 'fotos equipamentos'], ['🤖 Criar meu treino', () => gerarTreinoIA()], ['❓ Qual divisão escolher?', 'qual divisao de treino escolher para mim?']];
     if (tela === 'screen-nutri') return [['🍱 Montar marmitas', 'marmitas'], ['📸 Foto do prato', 'analisar prato'], ['📒 Meu diário', 'diario']];
     if (tela === 'screen-dieta') return [['🍱 Marmitas', 'marmitas'], ['📸 Macros do prato', 'analisar prato'], ['💧 Bebi água', 'bebi agua']];
-    return [['▶ Treino de hoje', 'iniciar treino de hoje'], ['📋 O que tem nesta tela?', 'o que tem nesta tela'], ['📈 Evolução', 'evolucao'], ['⚡ Treino livre', 'treino livre'], ['🍱 Marmitas', 'marmitas'], ['📸 Macros do prato', 'analisar prato'], ['🤖 Criar treino', 'criar treino'], ['🎨 Trocar tema', 'temas']];
+    return [['▶ Treino de hoje', 'iniciar treino de hoje'], ['📅 Meu resumo do dia', 'resumo do dia'], ['🌦️ Previsão do tempo', 'previsao'], ['💪 Frase do dia', 'frase motivacional'], ['📈 Evolução', 'evolucao'], ['⚡ Treino livre', 'treino livre'], ['🍱 Marmitas', 'marmitas'], ['🤖 Criar treino', 'criar treino']];
   }
 
   // ── ENTENDIMENTO LOCAL (instantâneo, offline) ──────────────────────
@@ -781,7 +781,11 @@
     { g: 'Conta', rot: 'Entrar com Google', frases: ['entrar com google', 'login google', 'fazer login', 'logar com google'], fn: () => { Conta.entrar(); return ''; } },
     { g: 'Conta', rot: 'Sincronizar meus dados', frases: ['sincronizar', 'salvar na nuvem', 'atualizar nuvem'], fn: () => { Conta.sincronizar(); return ''; } },
     { g: 'Conta', rot: 'Trocar de perfil', frases: ['trocar perfil', 'outro usuario', 'mudar de usuario', 'perfis'], fn: () => { const ps = Conta.perfis(); oferecerOpcoes('Qual perfil?', ps.map(p => ({ rot: p.nome + (p.email ? ' (' + p.email + ')' : ''), fn: () => { Conta.trocar(p.id); return ''; } }))); return ''; } },
-    { g: 'Info', rot: 'Que horas são', frases: ['que horas sao', 'hora agora', 'horas'], fn: () => { const d = new Date(); return `Agora são ${d.getHours()} horas e ${d.getMinutes()} minutos.`; } },
+    { g: 'Info', rot: 'Que horas são', frases: ['que horas sao', 'hora agora', 'horas'], fn: () => horaAgora() },
+    { g: 'Info', rot: 'Que dia é hoje', frases: ['que dia e hoje', 'data de hoje', 'dia de hoje'], fn: () => dataHoje() },
+    { g: 'Info', rot: 'Previsão do tempo', frases: ['previsao do tempo', 'previsao', 'clima', 'vai chover', 'temperatura', 'tempo hoje'], fn: () => { previsao(''); return ''; } },
+    { g: 'Info', rot: 'Frase motivacional', frases: ['frase motivacional', 'me motiva', 'frase do dia', 'me inspira', 'motivacao'], fn: () => { dizer('💪 ' + fraseMotivacional()); return ''; } },
+    { g: 'Info', rot: 'Meu resumo do dia', frases: ['meu resumo', 'resumo do dia', 'briefing', 'me atualiza', 'como esta meu dia'], fn: () => { resumoDia(); return ''; } },
     { g: 'Info', rot: 'Minha sequência de treinos', frases: ['minha sequencia', 'streak', 'quantos dias seguidos', 'quantos treinos'], fn: () => intencaoLocal('sequencia')() },
     { g: 'Info', rot: 'O que você sabe fazer', frases: ['o que voce faz', 'ajuda', 'comandos', 'o que posso falar', 'opcoes'], fn: () => { listarCategorias(); return ''; } }
   ];
@@ -797,6 +801,127 @@
   }
 
   // ── Intenções avançadas (antes das básicas) ────────────────────────
+  // ── HORA, DATA, FRASES E PREVISÃO DO TEMPO ─────────────────────────
+  function horaAgora() { const d = new Date(); return `Agora são ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}.`; }
+  function dataHoje() { const d = new Date(); return `Hoje é ${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}.`; }
+
+  const FRASES = [
+    'Disciplina é escolher o que você quer mais em vez do que você quer agora.',
+    'O treino de hoje é o corpo de amanhã.',
+    'Não conte os dias. Faça os dias contarem.',
+    'A dor que você sente hoje é a força que você sente amanhã.',
+    'Ninguém nunca se arrependeu de ter treinado.',
+    'Seu único adversário é quem você foi ontem.',
+    'Resultado é a soma de pequenos esforços repetidos todo dia.',
+    'O corpo alcança o que a mente acredita.',
+    'Comece onde você está. Use o que você tem. Faça o que você pode.',
+    'Força não vem do que você consegue fazer, vem de superar o que achava impossível.',
+    'Um treino difícil não tem nada a ver com sorte. Tem a ver com presença.',
+    'Cada repetição te aproxima da sua melhor versão.',
+    'A motivação te faz começar. O hábito te faz continuar.',
+    'Treine o corpo, forje a mente.',
+    'O suor de hoje é o sorriso de amanhã.',
+    'Não pare quando estiver cansado. Pare quando tiver terminado.',
+    'Grandes resultados exigem grande ambição.',
+    'A diferença entre o possível e o impossível está na sua determinação.',
+    'Seja mais forte que a sua melhor desculpa.',
+    'O progresso é progresso, não importa o tamanho.',
+    'Você não precisa ser extremo. Só precisa ser constante.',
+    'Foco no processo e o resultado vem.',
+    'Cuide do seu corpo. É o único lugar onde você tem que viver.',
+    'Treinar não é castigo pelo que você comeu. É celebração do que seu corpo faz.',
+    'Levantar é ganhar. Começou, já venceu metade.',
+    'A barra não se importa com o seu humor. Puxe mesmo assim.',
+    'O melhor projeto em que você pode trabalhar é você mesmo.',
+    'Vá devagar se precisar, mas nunca pare.',
+    'Hoje você se orgulha do que começou ontem.',
+    'Consistência vence intensidade quando a intensidade desiste.',
+    'A única série ruim é a que você não fez.',
+    'Transpire agora, brilhe depois.',
+    'O difícil é o que te faz crescer.',
+    'Energia que você não gasta no treino vira peso na mente.',
+    'Seu futuro eu está te assistindo agora. Dê orgulho a ele.',
+    'Metas se conquistam com ação, não com intenção.',
+    'Respeite o descanso tanto quanto o esforço.',
+    'Pequeno todo dia é maior que grande de vez em quando.',
+    'Você é capaz de mais uma repetição do que acredita.',
+    'Comprometa-se e o resto é consequência.',
+    'Treino bom é aquele que você fez, não o perfeito que planejou.',
+    'Quem sua hoje, sorri no espelho amanhã.',
+    'A força de vontade também é um músculo: treine-a.',
+    'Levante a carga e levante o seu dia junto.'
+  ];
+  function fraseMotivacional() {
+    let hist = []; try { hist = JSON.parse(localStorage.getItem('gym_frase_hist') || '[]'); } catch (e) {}
+    const livres = FRASES.map((_, i) => i).filter(i => !hist.includes(i));
+    const pool = livres.length ? livres : FRASES.map((_, i) => i);
+    const idx = pool[Math.floor(Math.random() * pool.length)];
+    hist.push(idx);
+    const lim = Math.min(12, FRASES.length - 1);
+    if (hist.length > lim) hist = hist.slice(-lim);
+    try { localStorage.setItem('gym_frase_hist', JSON.stringify(hist)); } catch (e) {}
+    return FRASES[idx];
+  }
+
+  const WCODE = {
+    0: ['céu limpo', '☀️'], 1: ['predomínio de sol', '🌤️'], 2: ['parcialmente nublado', '⛅'], 3: ['nublado', '☁️'],
+    45: ['névoa', '🌫️'], 48: ['névoa com geada', '🌫️'], 51: ['garoa fraca', '🌦️'], 53: ['garoa', '🌦️'], 55: ['garoa forte', '🌧️'],
+    61: ['chuva fraca', '🌦️'], 63: ['chuva', '🌧️'], 65: ['chuva forte', '🌧️'], 66: ['chuva congelante', '🌧️'], 67: ['chuva congelante', '🌧️'],
+    71: ['neve fraca', '🌨️'], 73: ['neve', '🌨️'], 75: ['neve forte', '❄️'], 77: ['flocos de neve', '🌨️'],
+    80: ['pancadas de chuva', '🌦️'], 81: ['pancadas de chuva', '🌧️'], 82: ['pancadas fortes', '⛈️'],
+    85: ['pancadas de neve', '🌨️'], 86: ['pancadas de neve', '❄️'], 95: ['tempestade', '⛈️'], 96: ['tempestade com granizo', '⛈️'], 99: ['tempestade com granizo', '⛈️']
+  };
+  const descClima = c => WCODE[c] || ['tempo instável', '🌡️'];
+  async function obterCoords(cidade) {
+    if (cidade) {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(cidade) + '&count=1&language=pt&format=json');
+      const j = await r.json();
+      if (j.results && j.results[0]) { const g = j.results[0]; return { lat: g.latitude, lon: g.longitude, nome: g.name + (g.admin1 ? ', ' + g.admin1 : '') }; }
+      throw new Error('cidade-nao-encontrada');
+    }
+    return new Promise((res, rej) => {
+      if (!navigator.geolocation) return rej(new Error('sem-geo'));
+      navigator.geolocation.getCurrentPosition(
+        p => res({ lat: p.coords.latitude, lon: p.coords.longitude, nome: 'sua região' }),
+        () => rej(new Error('sem-permissao')), { timeout: 9000, maximumAge: 600000 });
+    });
+  }
+  async function previsao(cidade) {
+    const pensando = addMsg('...', 'ia pensando', '<span class="as-dots"><i></i><i></i><i></i></span> <small>consultando a previsão…</small>');
+    try {
+      const loc = await obterCoords(cidade);
+      const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=1`;
+      const j = await (await fetch(u)).json();
+      pensando.remove();
+      const c = j.current, d = j.daily;
+      const [desc, em] = descClima(c.weather_code);
+      const chuva = d.precipitation_probability_max ? d.precipitation_probability_max[0] : null;
+      let txt = `${em} Em ${loc.nome}: ${Math.round(c.temperature_2m)}°C, ${desc} (sensação ${Math.round(c.apparent_temperature)}°C). Umidade ${c.relative_humidity_2m}%, vento ${Math.round(c.wind_speed_10m)} km/h. Máx ${Math.round(d.temperature_2m_max[0])}° / mín ${Math.round(d.temperature_2m_min[0])}°.`;
+      if (chuva != null) txt += ` Chance de chuva hoje: ${chuva}%.`;
+      const temChuva = (chuva || 0) >= 60 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(c.weather_code);
+      if (temChuva) txt += ' 💡 Pode chover — se o treino é ao ar livre, tenha um plano B indoor.';
+      else if (c.apparent_temperature >= 30) txt += ' 💡 Calor: reforce a hidratação e leve água.';
+      else if (c.apparent_temperature <= 12) txt += ' 💡 Frio: aqueça bem antes das cargas pesadas.';
+      dizer(txt);
+    } catch (e) {
+      pensando.remove();
+      if (e.message === 'cidade-nao-encontrada') dizer('Não encontrei essa cidade. Tente assim: "previsão em Recife".', { falar: false });
+      else dizer('Não consegui ver a previsão agora. Permita a localização no navegador, ou me diga a cidade — por exemplo: "previsão em São Paulo".', { falar: false });
+    }
+  }
+  function resumoDia() {
+    const d = new Date(), h = d.getHours();
+    const saud = h >= 5 && h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    const chave = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'][d.getDay()];
+    const l = (planejamentoSemanal && planejamentoSemanal[chave]) || [];
+    let streak = 0; try { streak = agendaCalcularStreak(agendaCarregarHistorico()); } catch (e) {}
+    const linhas = [`${saud}, ${primeiroNome()}! ${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}, ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}.`];
+    linhas.push(l.length ? `📋 Treino de hoje: ${l.length} exercício${l.length > 1 ? 's' : ''} — ${l.slice(0, 3).map(x => x.nome).join(', ')}${l.length > 3 ? '…' : ''}.` : '📋 Hoje não há treino planejado. Que tal um treino livre?');
+    if (streak > 0) linhas.push(`🔥 Sequência: ${streak} dia${streak > 1 ? 's' : ''} seguidos. Mantenha o ritmo!`);
+    linhas.push('💪 ' + fraseMotivacional());
+    dizer(linhas.join('\n'), { chips: [['▶ Treino de hoje', () => CMD('Iniciar treino de hoje')]] });
+  }
+
   function intencaoAvancada(txt) {
     const t = nrm(txt);
     // contagem em andamento: "agora" / "cancelar"
@@ -862,6 +987,16 @@
     m = t.match(/anilhas?(?: para| pra| de)? ([\d.,]+)/) || t.match(/montar (?:a )?barra (?:com |de )?([\d.,]+)/);
     if (m && window.TreinoPro) return () => { TreinoPro.abrirFerramentas('anilhas', parseFloat(m[1].replace(',', '.'))); return ''; };
     if (/(aparelho|maquina|banco|equipamento|barra)\b.*\b(ocupad)|trocar (de |o )?exercicio|substituir (o )?exercicio|esta ocupad/.test(t) && window.TreinoPro) return () => { TreinoPro.ocupado(); return ''; };
+    // ── hora, data, previsão do tempo, frase motivacional, resumo do dia ──
+    if (/\b(que horas|hora agora|me diz as horas|ver as horas)\b/.test(t)) return () => horaAgora();
+    if (/\b(que dia (e|eh|e hoje|hoje)|que data|data de hoje|dia de hoje|dia do mes)\b/.test(t)) return () => dataHoje();
+    if (/\b(previsao|clima|temperatura|vai chover|tem chuva|faz frio|faz calor|quantos graus|graus hoje|tempo la fora)\b/.test(t) || /\btempo\b.*\b(hoje|agora|amanha|rua|fora)\b/.test(t)) {
+      const mc = t.match(/\b(?:em|na|no|de|pra|para)\s+([a-z][a-z\s]{1,28})$/);
+      const cidade = mc ? mc[1].trim() : '';
+      return () => { previsao(cidade); return ''; };
+    }
+    if (/\b(frase|me motiva|motiva ai|motivacao|motivaçao|inspira|inspiracao|me anima|incentivo|frase do dia|uma frase)\b/.test(t)) return () => { dizer('💪 ' + fraseMotivacional()); return ''; };
+    if (/\b(meu resumo|resumo do dia|resumo de hoje|me atualiza|briefing|resumao|como esta meu dia|como ta meu dia)\b/.test(t) || /^bom dia\b/.test(t)) return () => { resumoDia(); return ''; };
     // nome do assistente: "seu nome agora é Luna"
     m = t.match(/(?:seu nome (?:agora )?e|te chamar de|mudar (?:seu )?nome para|se chama(?:r)?) ([a-z]{2,14})/);
     if (m) return () => { const nome = m[1].charAt(0).toUpperCase() + m[1].slice(1); set('nome', nome); return `Pode me chamar de ${nome}!`; };
@@ -923,10 +1058,10 @@
     }
     // Pergunta aberta → IA online (com contexto do app e ações permitidas)
     const pensando = addMsg('...', 'ia pensando', '<span class="as-dots"><i></i><i></i><i></i></span>');
-    const ACOES = 'abrir_rotina, abrir_agenda, abrir_dieta, abrir_marmitas, abrir_prato, criar_treino, treino_hoje, treino_livre, abrir_temas, abrir_musica, demo:<nome do exercício>';
+    const ACOES = 'abrir_rotina, abrir_agenda, abrir_dieta, abrir_marmitas, abrir_prato, criar_treino, treino_hoje, treino_livre, abrir_temas, abrir_musica, abrir_evolucao, abrir_ferramentas, previsao, frase, resumo, demo:<nome do exercício>';
     const agente = /comer|aliment|caloria|proteina|carbo|dieta|marmita|nutri|suplement|whey|creatina/.test(nrm(txt)) ? 'nutri' : /treino|exercic|serie|repetic|musculo|dor|lesao|carga|hipertrofia|cardio/.test(nrm(txt)) ? 'treinador' : 'assistente';
     try {
-      const r = await IA.texto(`Contexto do app: ${contextoApp()}\n\nMensagem do usuário: "${txt}"\n\nResponda de forma curta e prática (máx. 5 frases ou tópicos). Se fizer sentido levar o usuário a uma função do app, termine com uma linha "ACAO: <id>" usando um destes: ${ACOES}.`,
+      const r = await IA.texto(`Você é ${cfg.nome}, assistente profissional do app de academia Marcodom GYM. Fale em português do Brasil, com tom confiante, prático e motivador, como um personal trainer experiente. Pode responder QUALQUER pergunta (de treino, nutrição ou geral) e ajudar o usuário a usar o app.\n\nContexto do app: ${contextoApp()}\n\nMensagem do usuário: "${txt}"\n\nResponda de forma curta e útil (máx. 5 frases ou tópicos). Se fizer sentido levar o usuário a uma função do app, termine com uma linha "ACAO: <id>" usando um destes: ${ACOES}.`,
         { agente, historico: st.historico.slice(-6, -1), onFila: s => { pensando.innerHTML = `<span class="as-dots"><i></i><i></i><i></i></span> <small>na fila da IA grátis ~${s}s</small>`; } });
       pensando.remove();
       let texto = r.texto, acao = null;
@@ -948,11 +1083,14 @@
     const mapa = {
       abrir_rotina: () => abrirSemana(), abrir_agenda: () => abrirAgenda(), abrir_dieta: () => abrirDieta(),
       abrir_marmitas: () => Nutri.abrir('marmitas'), abrir_prato: () => Nutri.abrir('prato'), criar_treino: () => abrirPersonalIA(),
-      treino_hoje: () => iniciarTreinoDeHoje(), treino_livre: () => irParaSelecao(), abrir_temas: () => irParaTemas(), abrir_musica: () => muzAbrirPlayer()
+      treino_hoje: () => iniciarTreinoDeHoje(), treino_livre: () => irParaSelecao(), abrir_temas: () => irParaTemas(), abrir_musica: () => muzAbrirPlayer(),
+      abrir_evolucao: () => { if (window.TreinoPro) TreinoPro.abrirEvolucao(); }, abrir_ferramentas: () => { if (window.TreinoPro) TreinoPro.abrirFerramentas(); },
+      previsao: () => previsao(''), frase: () => dizer('💪 ' + fraseMotivacional()), resumo: () => resumoDia()
     };
     const id = a.toLowerCase().replace(/[^a-z_:].*$/, '');
     if (/^demo:/i.test(a)) { const nome = a.split(':').slice(1).join(':').trim(); chipsAcao([['🎬 Ver como faz ' + nome, () => Demo.abrir(nome)]]); return; }
-    if (mapa[id]) chipsAcao([['➡ ' + ({ abrir_rotina: 'Abrir rotina', abrir_agenda: 'Abrir agenda', abrir_dieta: 'Abrir dieta', abrir_marmitas: 'Montar marmitas', abrir_prato: 'Analisar prato', criar_treino: 'Criar treino', treino_hoje: 'Iniciar treino de hoje', treino_livre: 'Treino livre', abrir_temas: 'Trocar tema', abrir_musica: 'Abrir músicas' })[id], () => { mapa[id](); }]]);
+    if (['previsao', 'frase', 'resumo'].includes(id)) { mapa[id](); return; }
+    if (mapa[id]) chipsAcao([['➡ ' + ({ abrir_rotina: 'Abrir rotina', abrir_agenda: 'Abrir agenda', abrir_dieta: 'Abrir dieta', abrir_marmitas: 'Montar marmitas', abrir_prato: 'Analisar prato', criar_treino: 'Criar treino', treino_hoje: 'Iniciar treino de hoje', treino_livre: 'Treino livre', abrir_temas: 'Trocar tema', abrir_musica: 'Abrir músicas', abrir_evolucao: 'Ver evolução', abrir_ferramentas: 'Abrir ferramentas' })[id], () => { mapa[id](); }]]);
   }
   function chipsAcao(lista) {
     const box = document.getElementById('assist-chips'); if (!box) return;
